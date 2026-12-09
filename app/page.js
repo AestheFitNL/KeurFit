@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import SimplyBookWidget from "./components/SimplyBookWidget";
 
@@ -81,49 +82,29 @@ export default function Home() {
         </div>
       </header>
 
-      {/* HERO */}
-
-      <section className="hero">
+      {/* HERO — moderne, luxe KeurFit-signatuur */}
+      <section className="hero heroLuxury">
         <div className="container heroGrid">
-          <div>
-            <p className="eyebrow">ONLINE CBR-KEURING · HEEL NEDERLAND</p>
-
-            <h1>
-              Online CBR-rijbewijskeuring
-              <span>via een persoonlijk videoconsult.</span>
-            </h1>
-
-            <p className="lead">
-              Voor bepaalde CBR-artsenformulieren kunt u vanuit huis een medische
-              rijbewijskeuring aanvragen. Een BIG-geregistreerd arts beoordeelt eerst
-              of een videoconsult geschikt is.
-            </p>
-
+          <div className="heroCopy">
+            <p className="eyebrow">KEURFIT / MEDISCHE KEURINGEN</p>
+            <h1>Medische keuringen, <span>met aandacht voor u.</span></h1>
+            <p className="lead">Online CBR-rijbewijskeuringen via een persoonlijk videoconsult. Voor geschikte artsenformulieren beoordeelt een BIG-geregistreerd arts vooraf of onderzoek op afstand mogelijk is.</p>
             <div className="buttons">
-              <a href="#online-keuring" className="button">
-                Bekijk de online keuring
-              </a>
-              <a href="#online-voorbereiding" className="button secondary">
-                Hoe werkt het?
-              </a>
+              <a href="#online-keuring" className="button">Ontdek de online keuring <span aria-hidden="true">↗</span></a>
+              <a href="#online-voorbereiding" className="button secondary">Zo werkt het <span aria-hidden="true">→</span></a>
             </div>
-
-            <div className="trust">
-              <span>✓ BIG-geregistreerd arts</span>
-              <span>✓ Landelijk via videoconsult</span>
-              <span>✓ Persoonlijke aandacht</span>
+            <div className="trust" aria-label="Kenmerken van KeurFit">
+              <span>BIG-geregistreerd arts</span>
+              <span>Voor geschikte CBR-formulieren</span>
+              <span>Persoonlijke beoordeling</span>
             </div>
           </div>
-
-          <div className="heroLogoCard">
-            <Image
-              src="/keurfit-logo.png"
-              alt="KeurFit"
-              width={520}
-              height={520}
-              priority
-              className="heroLogo"
-            />
+          <div className="heroEditorial" aria-label="KeurFit, medische keuringen met persoonlijke aandacht">
+            <div className="heroEditorialTop"><span>KEURFIT</span><span>MEDICAL ASSESSMENTS</span></div>
+            <div className="heroEditorialCenter">
+              <div className="heroEmblem"><Image src="/keurfit-logo.png" alt="KeurFit" width={420} height={420} priority className="heroLogo" /></div>
+            </div>
+            <div className="heroEditorialBottom"><span>01 / ONLINE CBR</span><span>ZORGVULDIG & PERSOONLIJK</span></div>
           </div>
         </div>
       </section>
@@ -665,6 +646,7 @@ export default function Home() {
                 gezondheidsverklaring in te vullen. Download het
                 formulier, vul het thuis in en neem het ingevuld mee
                 naar uw afspraak.
+
               </p>
 
               <div className="buttons">
