@@ -1417,3 +1417,86 @@ footer { background: #fcfcfa; padding-top: 70px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* KEURFIT SIGNATURE 2026 — ingetogen, hoogwaardige knoppen */
+.button,
+.navButton,
+a.button,
+a.navButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  min-height: 51px;
+  padding: 14px 22px;
+  border: 1px solid #183e34;
+  border-radius: 5px;
+  background: #183e34;
+  color: #fff !important;
+  box-shadow: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .025em;
+  line-height: 1.35;
+  text-decoration: none;
+  text-align: center;
+  transition: background-color .22s ease, color .22s ease, border-color .22s ease;
+}
+.button:hover,
+.navButton:hover,
+a.button:hover,
+a.navButton:hover {
+  transform: none;
+  background: #285447;
+  border-color: #285447;
+  box-shadow: none;
+}
+.button.secondary,
+a.button.secondary,
+.navButton.secondary {
+  background: transparent;
+  border: 1px solid #b9c9bf;
+  color: #183e34 !important;
+  box-shadow: none;
+}
+.button.secondary:hover,
+a.button.secondary:hover,
+.navButton.secondary:hover {
+  background: #eff3ee;
+  border-color: #183e34;
+  color: #183e34 !important;
+}
+.button:focus-visible,
+.navButton:focus-visible,
+.mobileAppointment:focus-visible {
+  outline: 3px solid #b59c70;
+  outline-offset: 4px;
+}
+.buttons { align-items: center; gap: 12px; }
+.card .buttons { align-items: stretch; }
+.card .buttons .button { width: 100%; }
+.card a.button { margin-top: 0; color: #fff !important; }
+.card a.button.secondary { color: #183e34 !important; }
+/* Textlinks krijgen een verfijnde, rustige onderstreping. */
+.card a:not(.button),
+.step a:not(.button) {
+  text-decoration: underline;
+  text-decoration-color: #b6c8bc;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+  font-weight: 650;
+}
+/* Mobiele vaste CTA blijft duidelijk, zonder massieve balk-look. */
+@media (max-width: 600px) {
+  .buttons { align-items: stretch; }
+  .buttons .button { width: 100%; }
+  .mobileAppointment {
+    background: #183e34;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: .025em;
+    padding: 15px 20px;
+    box-shadow: 0 -8px 24px rgba(16, 43, 34, .10);
+  }
+}
