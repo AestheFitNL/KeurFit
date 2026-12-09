@@ -1566,3 +1566,69 @@ footer { background:#fafaf7; border-top:1px solid #e6eae4; }
 @media(max-width:900px) { .container { width:calc(100% - 40px); } .heroLuxury .heroGrid { grid-template-columns:1fr; } .heroEditorial { min-height:390px; } .heroLuxury { padding:65px 0 75px; } }
 @media(max-width:600px) { .container { width:calc(100% - 32px); } .heroLuxury { padding:49px 0 58px; } .heroLuxury h1 { font-size:clamp(39px,10vw,53px); } .heroLuxury .lead { font-size:15px; } .heroLuxury .trust { gap:10px; } .heroEditorial { min-height:310px; padding:22px; } .heroEmblem { width:165px; height:165px; } .heroEmblem .heroLogo { max-width:130px; } .heroEditorialTop,.heroEditorialBottom { font-size:8px; } .section { padding:70px 0; } .card { padding:24px; } .button,.navButton,a.button,a.navButton { width:100%; } }
 @media(prefers-reduced-motion:reduce) { .card,.button { transition:none; } .card:hover,.button:hover { transform:none; } }
+
+/* KEURFIT — REFINED LUXURY HERO / DEC 2026
+   Elegant rond logo zonder lijstjes; overige stijlen behouden. */
+.heroLuxury {
+  background: radial-gradient(circle at 82% 18%, #e6ece3 0%, transparent 36%),
+              linear-gradient(118deg, #fbfaf6 0%, #f5f6f0 55%, #eef2ea 100%);
+}
+.heroLuxury h1 { font-weight: 500; letter-spacing: -.06em; }
+.heroLuxury h1 span { color: #426d58; }
+.heroLuxury .lead { max-width: 555px; }
+.heroEditorial {
+  min-height: 540px;
+  padding: 36px;
+  border: 1px solid rgba(216, 199, 157, .32);
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 45%, #2c5745 0%, #173c31 48%, #0c2b23 100%);
+  box-shadow: 0 34px 78px rgba(11, 42, 30, .17);
+  isolation: isolate;
+}
+.heroEditorial::before {
+  width: 410px; height: 410px;
+  border-color: rgba(215, 197, 153, .24);
+}
+.heroEditorial::after {
+  width: 350px; height: 350px;
+  border-color: rgba(215, 197, 153, .12);
+}
+.heroEditorialTop { color: #e8dfcb; letter-spacing: .22em; }
+.heroEditorialTop span:last-child { color: #b7c8b9; font-size: 9px; }
+.heroEditorialBottom {
+  justify-content: center;
+  color: #d3c7ac;
+  font-size: 9px;
+  letter-spacing: .24em;
+  text-align: center;
+}
+.heroEmblem {
+  width: 294px;
+  height: 294px;
+  padding: 32px;
+  border: 1px solid #e6d9bb;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #fffef9, #eeefe7 76%);
+  box-shadow: 0 0 0 12px rgba(221, 204, 163, .075),
+              0 24px 60px rgba(0, 0, 0, .22),
+              inset 0 0 0 6px rgba(255,255,255,.55);
+}
+.heroEmblem .heroLogo {
+  display: block;
+  width: 100%;
+  max-width: 230px;
+  height: auto;
+  object-fit: contain;
+}
+@media (max-width: 900px) {
+  .heroEditorial { min-height: 440px; }
+}
+@media (max-width: 600px) {
+  .heroEditorial { min-height: 355px; padding: 22px; border-radius: 10px; }
+  .heroEditorial::before { width: 290px; height: 290px; }
+  .heroEditorial::after { width: 250px; height: 250px; }
+  .heroEmblem { width: 205px; height: 205px; padding: 23px; }
+  .heroEmblem .heroLogo { max-width: 158px; }
+  .heroEditorialTop span:last-child { font-size: 8px; }
+  .heroEditorialBottom { font-size: 8px; letter-spacing: .13em; }
+}
