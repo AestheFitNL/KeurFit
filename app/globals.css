@@ -1318,3 +1318,102 @@ footer {
     min-height: 850px !important;
   }
 }
+/* ============================================================
+   KEURFIT — PREMIUM DESIGN REFRESH (DECEMBER 2026)
+   Presentational overrides only: no booking or content logic.
+   ============================================================ */
+:root {
+  --green: #123b32;
+  --green-light: #b6a27d;
+  --green-soft: #edf2ed;
+  --cream: #f7f6f2;
+  --text: #192b26;
+  --muted: #64746d;
+  --border: #e2e8e2;
+  --white: #fff;
+}
+html { scroll-padding-top: 105px; }
+body { font-family: 'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif; font-size: 16px; -webkit-font-smoothing: antialiased; background: #fff; }
+::selection { background: #d7e5d8; color: #123b32; }
+a, button, summary { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #b6a27d; outline-offset: 4px; }
+.container { width: min(1190px, calc(100% - 64px)); }
+.header { background: rgba(255,255,255,.91); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid rgba(18,59,50,.09); box-shadow: 0 4px 24px rgba(19,47,38,.025); }
+.nav { min-height: 88px; gap: 30px; }
+.headerLogo { width: 156px; }
+nav { gap: clamp(14px, 2vw, 29px); }
+nav a { font-size: 13px; font-weight: 650; color: #3f554b; transition: color .2s ease; }
+nav a:hover { color: #a48b61; }
+.hero { position: relative; overflow: hidden; padding: clamp(80px, 9vw, 138px) 0 clamp(80px, 8vw, 115px); background: radial-gradient(ellipse at 87% 22%, rgba(198,216,199,.44), transparent 38%), linear-gradient(130deg, #f8f8f4 0%, #f0f5f0 54%, #fff 100%); }
+.hero::before { content: ''; position: absolute; width: 530px; height: 530px; border: 1px solid rgba(22,70,53,.09); border-radius: 50%; right: -210px; top: -240px; pointer-events: none; }
+.heroGrid { position: relative; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: clamp(38px, 6vw, 95px); }
+.eyebrow { color: #977e56; font-size: 11px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
+h1 { max-width: 760px; font-size: clamp(43px, 5.2vw, 73px); font-weight: 750; line-height: 1.07; letter-spacing: -.052em; }
+h1 span { color: #46735d; margin-top: 9px; }
+.lead { max-width: 650px; color: #52665c; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.85; }
+.button, .navButton { border-radius: 11px; padding: 15px 23px; font-size: 14px; font-weight: 750; background: #123b32; box-shadow: 0 9px 22px rgba(18,59,50,.13); transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.button:hover, .navButton:hover { background: #225746; transform: translateY(-2px); box-shadow: 0 14px 28px rgba(18,59,50,.18); }
+.button.secondary, .secondary { background: rgba(255,255,255,.88); color: #123b32 !important; border: 1px solid #cbd9ce; box-shadow: none; }
+.button.secondary:hover { background: #fff; border-color: #9ab9a4; }
+.trust { gap: 12px 24px; color: #486758; font-size: 13px; }
+.trust span { display: inline-flex; align-items: center; }
+.heroLogoCard { min-height: 420px; border-radius: 32px; border: 1px solid rgba(255,255,255,.9); background: linear-gradient(145deg, rgba(255,255,255,.85), rgba(226,237,226,.6)); box-shadow: 0 32px 85px rgba(24,62,47,.09), inset 0 1px 0 #fff; padding: 30px; }
+.heroLogo { max-width: 360px; filter: drop-shadow(0 14px 20px rgba(18,59,50,.05)); }
+.section { padding: clamp(72px, 8vw, 112px) 0; }
+.soft { background: #f7f8f5; }
+.sectionTitle { font-size: clamp(32px, 3.8vw, 49px); font-weight: 750; line-height: 1.13; letter-spacing: -.045em; }
+.intro { color: #62736b; font-size: 17px; line-height: 1.85; }
+.cards { gap: 22px; }
+.card { border: 1px solid #e1e9e1; border-radius: 23px; padding: clamp(24px, 2.5vw, 34px); box-shadow: 0 8px 26px rgba(24,57,43,.035); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 20px 45px rgba(24,57,43,.09); border-color: #c5d8ca; }
+.card h3 { font-size: 21px; line-height: 1.35; letter-spacing: -.02em; }
+.card p, .card li { line-height: 1.75; }
+.cardIcon { width: 48px; height: 48px; border-radius: 14px; background: #eaf1ea; color: #1c5642; font-size: 18px; }
+.card a:not(.button) { color: #27644c; text-underline-offset: 4px; }
+.notice { border-color: #dce7dc; border-left: 3px solid #a48b61; border-radius: 13px; padding: 20px 24px; line-height: 1.7; }
+.steps { gap: 20px; }
+.step { border: 1px solid #e1e9e2; border-radius: 20px; padding: 28px; background: #fafbf9; }
+.step > span { min-width: 43px; width: 43px; height: 43px; background: #164a3a; }
+.step h3 { font-size: 18px; }
+.priceBox { border-radius: 17px; padding: 24px 28px; }
+.preparationDetails, .preparationOpen { border-radius: 20px; }
+.preparationDetails summary { padding: 24px 27px; }
+.preparationDetails[open] { box-shadow: 0 16px 35px rgba(24,57,43,.07); }
+.faq details { border-radius: 17px; }
+.faq summary { padding: 24px 27px; }
+.faq details p { padding: 0 27px 25px; }
+.bookingCard { border-radius: 24px; box-shadow: 0 20px 55px rgba(24,57,43,.07); }
+.appointment { background: linear-gradient(120deg, #eaf2eb, #f8f8f3); }
+.dark { background: #12382f; }
+footer { background: #fcfcfa; padding-top: 70px; }
+.footer { grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+.footer strong { font-size: 13px; letter-spacing: .025em; }
+.footer a { transition: color .2s ease; }
+.footer a:hover { color: #245c45; }
+.copyright { width: min(1190px, calc(100% - 64px)); }
+@media (max-width: 900px) {
+  .container, .copyright { width: min(100% - 40px, 1190px); }
+  .heroGrid { grid-template-columns: 1fr; }
+  .heroLogoCard { min-height: 300px; }
+  .heroLogo { max-width: 280px; }
+  .footer { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .container, .copyright { width: calc(100% - 32px); }
+  .nav { min-height: 72px; }
+  .headerLogo { width: 120px; }
+  .hero { padding: 68px 0 62px; }
+  h1 { font-size: clamp(37px, 9.5vw, 47px); }
+  .lead { font-size: 16px; line-height: 1.8; }
+  .heroLogoCard { min-height: 240px; border-radius: 24px; padding: 22px; }
+  .heroLogo { max-width: 220px; }
+  .section { padding: 68px 0; }
+  .sectionTitle { font-size: 32px; }
+  .intro { font-size: 16px; }
+  .card { padding: 24px; }
+  .footer { grid-template-columns: 1fr; gap: 26px; }
+  .mobileAppointment { background: #123b32; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
