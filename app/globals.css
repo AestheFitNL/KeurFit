@@ -1500,3 +1500,69 @@ a.button.secondary:hover,
     box-shadow: 0 -8px 24px rgba(16, 43, 34, .10);
   }
 }
+
+
+/* ===========================================================
+   KEURFIT — MODERN LUXURY DESIGN / DECEMBER 2026
+   Bestaande componenten, boekingslogica en responsive CSS intact.
+   =========================================================== */
+:root { --green:#123c31; --green-light:#88a394; --green-soft:#edf2ed; --cream:#f8f7f3; --text:#192c25; --muted:#65736c; --border:#e4e9e3; }
+body { background:#fff; color:var(--text); font-family:Arial,Helvetica,sans-serif; -webkit-font-smoothing:antialiased; }
+.container { width:min(1200px,calc(100% - 72px)); }
+.header { background:rgba(255,255,255,.94); border-bottom:1px solid #e8ede7; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+.nav { min-height:88px; }
+.headerLogo { width:139px; }
+nav { gap:29px; }
+nav a { font-size:12px; font-weight:600; letter-spacing:.025em; color:#334b40; transition:color .2s ease; }
+nav a:hover { color:#8a7456; }
+.heroLuxury { position:relative; overflow:hidden; padding:86px 0 94px; background:linear-gradient(125deg,#faf9f5 0%,#f6f7f2 54%,#eef2ed 100%); }
+.heroLuxury::before { content:""; position:absolute; width:600px; height:600px; border:1px solid rgba(24,62,52,.055); border-radius:50%; left:-350px; top:-340px; pointer-events:none; }
+.heroLuxury .heroGrid { grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); gap:clamp(35px,5vw,95px); align-items:center; }
+.heroCopy { position:relative; z-index:1; }
+.eyebrow { color:#927d5c; font-size:10px; font-weight:750; letter-spacing:.23em; text-transform:uppercase; }
+.heroLuxury h1 { max-width:750px; font-size:clamp(43px,5.1vw,76px); line-height:1.09; letter-spacing:-.055em; font-weight:550; margin:21px 0 27px; }
+.heroLuxury h1 span { color:#477260; display:block; }
+.heroLuxury .lead { max-width:580px; color:#586a60; font-size:17px; line-height:1.85; }
+.heroLuxury .buttons { margin:33px 0 37px; gap:12px; flex-wrap:wrap; }
+.button,.navButton,a.button,a.navButton { min-height:51px; padding:15px 23px; border-radius:3px; background:#123c31; border:1px solid #123c31; font-size:12px; font-weight:650; letter-spacing:.045em; box-shadow:none; transition:background .22s ease,border-color .22s ease,transform .22s ease; }
+.button:hover,.navButton:hover,a.button:hover,a.navButton:hover { background:#255347; border-color:#255347; transform:translateY(-1px); }
+.button.secondary,a.button.secondary { background:transparent; border-color:#cdd8d0; color:#123c31 !important; }
+.button.secondary:hover,a.button.secondary:hover { background:#e9efe9; border-color:#8fa89a; }
+.heroLuxury .button span { font-size:17px; font-weight:400; line-height:0; }
+.heroLuxury .trust { border-top:1px solid #dfe6dc; padding-top:21px; gap:12px 24px; color:#63736a; font-size:11px; font-weight:600; }
+.heroLuxury .trust span::before { content:"✓"; color:#8a795c; margin-right:8px; }
+.heroEditorial { min-height:500px; display:flex; flex-direction:column; justify-content:space-between; padding:30px; background:#173c31; color:#e9e7dc; position:relative; overflow:hidden; box-shadow:0 30px 70px rgba(18,50,37,.12); }
+.heroEditorial::before { content:""; position:absolute; width:380px; height:380px; border:1px solid rgba(235,236,222,.16); border-radius:50%; top:50%; left:50%; transform:translate(-50%,-50%); }
+.heroEditorial::after { content:""; position:absolute; width:280px; height:280px; border:1px solid rgba(235,236,222,.09); border-radius:50%; top:50%; left:50%; transform:translate(-50%,-50%); }
+.heroEditorialTop,.heroEditorialBottom { position:relative; z-index:2; display:flex; justify-content:space-between; gap:14px; align-items:center; font-size:9px; font-weight:600; letter-spacing:.16em; }
+.heroEditorialTop span:first-child { font-size:13px; letter-spacing:.19em; }
+.heroEditorialBottom { color:#b6c8bc; }
+.heroEditorialCenter { position:relative; z-index:2; display:flex; flex:1; align-items:center; justify-content:center; }
+.heroEmblem { width:235px; height:235px; display:grid; place-items:center; border-radius:50%; background:#f6f6f0; box-shadow:0 15px 50px rgba(0,0,0,.1); padding:22px; }
+.heroEmblem .heroLogo { width:100%; max-width:190px; height:auto; }
+.section { padding:105px 0; }
+.section.soft { background:#f8f8f5; }
+.sectionTitle { font-size:clamp(32px,3.8vw,52px); font-weight:550; letter-spacing:-.045em; line-height:1.16; }
+.intro { color:#64746a; font-size:16px; line-height:1.85; }
+.cards { gap:19px; }
+.card { border:1px solid #e6ebe4; border-radius:5px; padding:32px; box-shadow:0 10px 32px rgba(20,49,35,.025); transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease; }
+.card:hover { transform:translateY(-3px); border-color:#cbd9ce; box-shadow:0 18px 40px rgba(20,49,35,.06); }
+.card h3 { font-weight:650; font-size:20px; letter-spacing:-.025em; }
+.card p,.card li { line-height:1.8; }
+.cardIcon { width:42px; height:42px; border-radius:3px; background:#edf2ed; color:#315d4a; font-size:16px; }
+.notice { border-radius:4px; background:#f4f6f1; border-color:#dfe7df; padding:22px 26px; }
+.steps { gap:18px; }
+.step { border:1px solid #e7ece5; border-radius:5px; background:#fff; padding:28px; }
+.step > span { border-radius:3px; background:#173c31; }
+.step h3 { font-weight:650; letter-spacing:-.02em; }
+.preparationDetails,.preparationOpen,.bookingCard,.priceBox { border-radius:5px; }
+.faq details { border-radius:5px; border-color:#e3e9e2; }
+.faq summary { font-size:15px; font-weight:650; }
+.appointment { background:#edf2ec; }
+footer { background:#fafaf7; border-top:1px solid #e6eae4; }
+.footer { gap:38px; }
+.footer a { transition:color .2s ease; }
+.footer a:hover { color:#1e5741; }
+@media(max-width:900px) { .container { width:calc(100% - 40px); } .heroLuxury .heroGrid { grid-template-columns:1fr; } .heroEditorial { min-height:390px; } .heroLuxury { padding:65px 0 75px; } }
+@media(max-width:600px) { .container { width:calc(100% - 32px); } .heroLuxury { padding:49px 0 58px; } .heroLuxury h1 { font-size:clamp(39px,10vw,53px); } .heroLuxury .lead { font-size:15px; } .heroLuxury .trust { gap:10px; } .heroEditorial { min-height:310px; padding:22px; } .heroEmblem { width:165px; height:165px; } .heroEmblem .heroLogo { max-width:130px; } .heroEditorialTop,.heroEditorialBottom { font-size:8px; } .section { padding:70px 0; } .card { padding:24px; } .button,.navButton,a.button,a.navButton { width:100%; } }
+@media(prefers-reduced-motion:reduce) { .card,.button { transition:none; } .card:hover,.button:hover { transform:none; } }
