@@ -93,18 +93,16 @@ export default function Home() {
               <a href="#online-keuring" className="button">Ontdek de online keuring <span aria-hidden="true">↗</span></a>
               <a href="#online-voorbereiding" className="button secondary">Zo werkt het <span aria-hidden="true">→</span></a>
             </div>
-            <div className="trust" aria-label="Kenmerken van KeurFit">
-              <span>BIG-geregistreerd arts</span>
-              <span>Voor geschikte CBR-formulieren</span>
-              <span>Persoonlijke beoordeling</span>
-            </div>
+
           </div>
-          <div className="heroEditorial" aria-label="KeurFit, medische keuringen met persoonlijke aandacht">
-            <div className="heroEditorialTop"><span>KEURFIT</span><span>MEDICAL ASSESSMENTS</span></div>
+          <div className="heroEditorial" aria-label="KeurFit — persoonlijke medische zorg">
+            <div className="heroEditorialTop"><span>KEURFIT</span><span>EST. 2026</span></div>
             <div className="heroEditorialCenter">
-              <div className="heroEmblem"><Image src="/keurfit-logo.png" alt="KeurFit" width={420} height={420} priority className="heroLogo" /></div>
+              <div className="heroEmblem">
+                <Image src="/keurfit-logo.png" alt="KeurFit" width={420} height={420} priority className="heroLogo" />
+              </div>
             </div>
-            <div className="heroEditorialBottom"><span>01 / ONLINE CBR</span><span>ZORGVULDIG & PERSOONLIJK</span></div>
+            <div className="heroEditorialBottom"><span>MEDISCHE ZORG MET AANDACHT</span></div>
           </div>
         </div>
       </section>
@@ -647,6 +645,7 @@ export default function Home() {
                 formulier, vul het thuis in en neem het ingevuld mee
                 naar uw afspraak.
 
+                  
               </p>
 
               <div className="buttons">
