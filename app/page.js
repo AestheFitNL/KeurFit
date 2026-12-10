@@ -87,7 +87,7 @@ export default function Home() {
         <div className="container heroGrid">
           <div className="heroCopy">
             <p className="eyebrow">KEURFIT / MEDISCHE KEURINGEN</p>
-            <h1>Medische keuringen, <span>met aandacht voor u.</span></h1>
+            <h1>Medische keuringen. <span>Goed geregeld.</span></h1>
             <p className="lead">Online CBR-rijbewijskeuringen via een persoonlijk videoconsult. Voor geschikte artsenformulieren beoordeelt een BIG-geregistreerd arts vooraf of onderzoek op afstand mogelijk is.</p>
             <div className="buttons">
               <a href="#online-keuring" className="button">Ontdek de online keuring <span aria-hidden="true">↗</span></a>
@@ -98,14 +98,7 @@ export default function Home() {
           <div className="heroEditorial" aria-label="KeurFit logo">
             <div className="heroEditorialCenter">
               <div className="heroEmblem">
-                <Image
-                  src="/keurfit-logo.png"
-                  alt="KeurFit"
-                  width={560}
-                  height={560}
-                  priority
-                  className="heroLogo"
-                />
+                <Image src="/keurfit-logo.png" alt="KeurFit" width={560} height={560} priority className="heroLogo" />
               </div>
             </div>
           </div>
@@ -651,6 +644,7 @@ export default function Home() {
                 naar uw afspraak.
 
               </p>
+
 
               <div className="buttons">
                 <a
@@ -1224,13 +1218,9 @@ export default function Home() {
           {/* KEURFIT */}
 
           <div>
-            <Image
-              src="/keurfit-logo.png"
-              alt="KeurFit"
-              width={200}
-              height={200}
-              className="footerLogoImage"
-            />
+            <a href="/" className="footerWordmark" aria-label="KeurFit — naar de homepage">
+              <span className="footerWordmarkKeur">Keur</span><span className="footerWordmarkFit">Fit</span>
+            </a>
 
             <p>
               Online CBR-rijbewijskeuringen via videoconsult door een
