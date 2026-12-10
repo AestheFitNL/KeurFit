@@ -96,7 +96,7 @@ export default function Home() {
 
           </div>
           <div className="heroEditorial" aria-label="KeurFit — persoonlijke medische zorg">
-            <div className="heroEditorialTop"><span>KEURFIT</span><span>EST. 2026</span></div>
+            <div className="heroEditorialTop"><span>KEURFIT</span><span>MEDISCHE KEURINGEN</span></div>
             <div className="heroEditorialCenter">
               <div className="heroEmblem">
                 <Image src="/keurfit-logo.png" alt="KeurFit" width={420} height={420} priority className="heroLogo" />
@@ -645,7 +645,6 @@ export default function Home() {
                 formulier, vul het thuis in en neem het ingevuld mee
                 naar uw afspraak.
 
-                  
               </p>
 
               <div className="buttons">
