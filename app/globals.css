@@ -1690,3 +1690,53 @@ footer { background:#102f28; border-top:1px solid rgba(218,201,158,.25); color:#
 @media(max-width:900px) { .container { width:calc(100% - 42px); } .heroEditorial { min-height:465px; } .heroLuxury .heroGrid { grid-template-columns:1fr; } }
 @media(max-width:600px) { .container { width:calc(100% - 32px); } .nav { min-height:76px; } .heroLuxury { padding-top:56px; padding-bottom:70px; } .heroLuxury h1 { font-size:clamp(40px,10.5vw,55px); } .heroLuxury .lead { font-size:15px; line-height:1.85; } .heroEditorial { min-height:355px; padding:23px; } .heroEditorial::before { width:292px; height:292px; } .heroEditorial::after { width:250px; height:250px; } .heroEmblem { width:208px; height:208px; padding:22px; } .heroEmblem .heroLogo { max-width:158px; } .section { padding:74px 0; } .card { padding:26px; } .step { padding:23px; } .button,.navButton,a.button,a.navButton { width:100%; } }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .card,.button,.navButton { transition:none; } .card:hover,.button:hover,.navButton:hover { transform:none; } }
+
+
+/* KEURFIT — 2026 REFINED EDITORIAL REDESIGN
+   Logo zonder kader, zonder opschriften en zonder decoratieve cirkels. */
+:root { --green:#102b24; --green-light:#758d7a; --cream:#f8f6f0; --text:#142c24; --muted:#66736b; --border:#e8e4da; --champagne:#bba47a; }
+body { font-family: "Helvetica Neue", Arial, sans-serif; background:#fffefa; color:#142c24; }
+.container { width:min(1220px,calc(100% - 88px)); }
+.header { background:#fffefa; box-shadow:none; border-bottom:1px solid #eae8df; }
+.nav { min-height:104px; }
+.nav nav { gap:32px; }
+.nav nav a { font-size:12px; font-weight:600; color:#2c4238; }
+.hero.heroLuxury { background:linear-gradient(112deg,#fffefa 0%,#faf9f4 57%,#f1f3eb 100%); padding:110px 0 124px; overflow:hidden; }
+.hero.heroLuxury::before { display:none; }
+.heroLuxury .heroGrid { grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:48px; align-items:center; }
+.heroLuxury .heroCopy { position:relative; z-index:2; }
+.heroLuxury .eyebrow { font-size:11px; letter-spacing:.28em; color:#927d56; margin-bottom:30px; }
+.heroLuxury h1 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(54px,5.6vw,88px); font-weight:400; letter-spacing:-.055em; line-height:1.04; max-width:750px; margin-bottom:30px; }
+.heroLuxury h1 span { color:#6c8a73; font-style:italic; font-weight:400; }
+.heroLuxury .lead { max-width:550px; font-size:17px; line-height:1.95; color:#617068; }
+.heroLuxury .buttons { margin-top:39px; }
+/* Geen paneel, rand, tekst, schaduw of achtergrond achter het logo. */
+.heroLuxury .heroEditorial { display:grid; place-items:center; position:relative; min-height:520px; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; overflow:visible; isolation:auto; }
+.heroLuxury .heroEditorial::before,.heroLuxury .heroEditorial::after { content:none; display:none; }
+.heroLuxury .heroEditorialCenter { width:100%; min-height:0; display:grid; place-items:center; position:relative; z-index:1; }
+.heroLuxury .heroEmblem { width:min(100%,470px); height:auto; aspect-ratio:1; display:grid; place-items:center; padding:0; border:0; border-radius:50%; background:transparent; box-shadow:none; }
+.heroLuxury .heroEmblem .heroLogo { width:100%; height:auto; max-width:none; object-fit:contain; filter:drop-shadow(0 26px 35px rgba(27,52,36,.12)); }
+.heroLuxury .heroEditorialTop,.heroLuxury .heroEditorialBottom { display:none; }
+.button,.navButton,a.button,a.navButton { border-radius:3px; padding:18px 27px; min-height:58px; background:#143a2d; border:1px solid #143a2d; box-shadow:none; font-size:12px; letter-spacing:.075em; }
+.button:hover,.navButton:hover,a.button:hover,a.navButton:hover { background:#255343; border-color:#255343; box-shadow:0 12px 28px rgba(16,43,36,.12); }
+.button.secondary,a.button.secondary { border-color:#b9c3b6; background:transparent; }
+.section { padding:110px 0; }
+.section.soft { background:#f7f6f1; }
+.sectionTitle { font-family:Georgia,"Times New Roman",serif; font-weight:400; letter-spacing:-.045em; font-size:clamp(38px,4.2vw,58px); line-height:1.14; max-width:890px; }
+.eyebrow { color:#987e52; letter-spacing:.22em; }
+.intro { font-size:17px; line-height:1.9; }
+.cards { gap:24px; }
+.card { background:#fff; border:1px solid #eae7df; border-radius:3px; box-shadow:0 12px 36px rgba(18,45,33,.035); padding:42px 38px; }
+.card:hover { transform:translateY(-5px); border-color:#d5c6a9; box-shadow:0 23px 52px rgba(18,45,33,.09); }
+.cardIcon { width:48px; height:48px; border:1px solid #dcd8c8; background:#f7f5ed; color:#456750; border-radius:50%; }
+.card h3 { font-family:Georgia,"Times New Roman",serif; font-size:25px; font-weight:400; letter-spacing:-.025em; }
+.step { border-radius:3px; padding:36px; border-color:#e9e6de; }
+.step > span { border-radius:50%; background:#163b2e; }
+.step h3 { font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:23px; }
+.faq details,.preparationDetails,.preparationOpen,.bookingCard,.priceBox { border-radius:3px; border-color:#e8e5dd; }
+.faq summary { font-size:16px; }
+.notice { border-radius:3px; background:#f8f6f0; border-color:#e5e0d4; border-left:2px solid #bca77d; }
+.appointment { background:linear-gradient(120deg,#e9efe6,#f3f4ed); }
+footer { background:#102b24; }
+@media(max-width:900px) { .container { width:calc(100% - 48px); } .heroLuxury .heroGrid { grid-template-columns:1fr; gap:30px; } .hero.heroLuxury { padding:76px 0 80px; } .heroLuxury .heroEditorial { min-height:370px; } .heroLuxury .heroEmblem { width:min(78vw,370px); } }
+@media(max-width:600px) { .container { width:calc(100% - 36px); } .nav { min-height:75px; } .hero.heroLuxury { padding:58px 0 70px; } .heroLuxury h1 { font-size:clamp(45px,11vw,61px); } .heroLuxury .heroEditorial { min-height:290px; } .heroLuxury .heroEmblem { width:min(76vw,290px); } .section { padding:76px 0; } .sectionTitle { font-size:clamp(35px,9vw,46px); } .card { padding:28px; } .heroLuxury .buttons { margin-top:30px; } }
