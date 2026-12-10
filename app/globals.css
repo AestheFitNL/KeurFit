@@ -1632,3 +1632,61 @@ footer { background:#fafaf7; border-top:1px solid #e6eae4; }
   .heroEditorialTop span:last-child { font-size: 8px; }
   .heroEditorialBottom { font-size: 8px; letter-spacing: .13em; }
 }
+
+/* KEURFIT — SIGNATURE PRIVATE CLINIC DESIGN · GLOBAL REFINEMENT */
+:root { --green:#102f28; --green-light:#527563; --green-soft:#edf2eb; --cream:#fbfaf6; --text:#192b24; --muted:#69786e; --border:#e4e9e1; --white:#fff; --champagne:#bca77d; }
+html { scroll-behavior:smooth; }
+body { background:#fbfaf7; color:#192b24; -webkit-font-smoothing:antialiased; }
+::selection { background:#d9e3d6; color:#102f28; }
+.container { width:min(1200px,calc(100% - 72px)); }
+.header { background:rgba(251,250,247,.95); border-bottom:1px solid rgba(188,167,125,.22); box-shadow:0 8px 35px rgba(13,40,30,.035); }
+.nav { min-height:94px; }
+.headerLogo { width:158px; }
+.nav nav a { color:#314a3e; font-size:12px; font-weight:650; letter-spacing:.045em; transition:color .2s ease; }
+.nav nav a:hover { color:#967c4e; }
+.heroLuxury { padding-top:clamp(82px,8vw,130px); padding-bottom:clamp(84px,8vw,125px); background:radial-gradient(ellipse at 87% 24%,rgba(211,223,208,.64),transparent 40%),linear-gradient(125deg,#fffefa 0%,#f7f8f2 54%,#eef3eb 100%); }
+.heroLuxury .eyebrow,.eyebrow { color:#947d57; font-weight:750; font-size:11px; letter-spacing:.22em; }
+.heroLuxury h1 { font-size:clamp(45px,5.1vw,76px); line-height:1.095; letter-spacing:-.065em; color:#102f28; font-weight:510; }
+.heroLuxury h1 span { color:#64846e; }
+.heroLuxury .lead { color:#596b5f; font-size:17px; line-height:1.95; }
+.heroLuxury .heroGrid { gap:clamp(42px,6vw,90px); align-items:center; }
+.button,.navButton,a.button,a.navButton { min-height:54px; display:inline-flex; align-items:center; justify-content:center; gap:9px; border-radius:7px; padding:16px 25px; background:#123b30; border:1px solid #123b30; color:#fff; font-size:12px; font-weight:700; letter-spacing:.055em; box-shadow:0 8px 24px rgba(18,59,48,.11); transition:transform .23s ease,background .23s ease,box-shadow .23s ease,border-color .23s ease; }
+.button:hover,.navButton:hover,a.button:hover,a.navButton:hover { background:#245445; border-color:#245445; box-shadow:0 14px 30px rgba(18,59,48,.17); transform:translateY(-2px); }
+.button.secondary,a.button.secondary { color:#173b30!important; background:rgba(255,255,255,.52); border-color:#b9c9b9; box-shadow:none; }
+.button.secondary:hover,a.button.secondary:hover { background:#fff; border-color:#819e89; }
+.heroEditorial { min-height:570px; padding:38px; border-radius:15px; border:1px solid rgba(218,199,155,.45); background:radial-gradient(ellipse at 48% 43%,#315f4b 0%,#173f32 49%,#09251f 100%); box-shadow:0 38px 90px rgba(12,48,33,.19),inset 0 1px 0 rgba(255,255,255,.12); }
+.heroEditorial::before { width:440px; height:440px; border-color:rgba(222,203,162,.25); }
+.heroEditorial::after { width:370px; height:370px; border-color:rgba(222,203,162,.13); }
+.heroEditorialTop { color:#efe4cc; }
+.heroEditorialTop span:last-child { color:#b9c9bb; }
+.heroEditorialBottom { color:#d5c6a6; }
+.heroEmblem { width:304px; height:304px; border:1px solid #ddccaa; background:radial-gradient(circle at 35% 25%,#fffef9,#edeee5 78%); box-shadow:0 0 0 12px rgba(226,205,158,.07),0 28px 68px rgba(0,0,0,.24),inset 0 0 0 7px rgba(255,255,255,.6); }
+.heroEmblem .heroLogo { max-width:235px; }
+.section { padding:clamp(78px,8vw,120px) 0; }
+.section.soft { background:#f4f6f1; }
+.sectionTitle { color:#15372b; font-size:clamp(33px,3.8vw,53px); font-weight:530; line-height:1.15; letter-spacing:-.048em; }
+.intro { max-width:790px; color:#65756b; line-height:1.95; }
+.cards { gap:22px; }
+.card { background:#fffefa; border:1px solid #e4e9df; border-radius:12px; padding:35px; box-shadow:0 13px 35px rgba(21,51,36,.035); transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
+.card:hover { transform:translateY(-4px); border-color:#c9d6c8; box-shadow:0 24px 48px rgba(21,51,36,.085); }
+.card h3 { color:#193b2e; font-weight:650; letter-spacing:-.03em; }
+.card p,.card li { color:#617168; line-height:1.88; }
+.cardIcon { background:#edf2e9; color:#3e674e; border:1px solid #e0e9dc; border-radius:9px; }
+.notice { background:#f2f4ee; border:1px solid #dfe7dc; border-left:3px solid #bba67b; border-radius:9px; padding:24px 28px; color:#354e3e; }
+.steps { gap:20px; }
+.step { background:#fffefa; border:1px solid #e3e9df; border-radius:12px; padding:30px; box-shadow:0 10px 30px rgba(20,50,35,.025); }
+.step > span { background:#163c30; border-radius:9px; }
+.step h3 { color:#1b3d30; }
+.faq details,.preparationDetails,.preparationOpen,.bookingCard,.priceBox { background:#fffefa; border:1px solid #e2e8de; border-radius:11px; box-shadow:0 7px 25px rgba(20,50,35,.025); }
+.faq summary { color:#203e30; font-weight:650; padding-top:22px; padding-bottom:22px; }
+.faq details[open] { border-color:#c7d7c7; box-shadow:0 12px 30px rgba(20,50,35,.045); }
+.appointment { background:linear-gradient(125deg,#edf2e9 0%,#e5ede3 100%); }
+.appointment .sectionTitle { color:#13382a; }
+footer { background:#102f28; border-top:1px solid rgba(218,201,158,.25); color:#e7eee6; }
+.footer strong { color:#f0e5ce; letter-spacing:.055em; }
+.footer p,.footer a { color:#c0d0c4; }
+.footer a:hover { color:#e8d4a9; }
+.copyright { background:#0b251f; color:#aebfb2; border-top:1px solid rgba(255,255,255,.08); }
+@media(max-width:900px) { .container { width:calc(100% - 42px); } .heroEditorial { min-height:465px; } .heroLuxury .heroGrid { grid-template-columns:1fr; } }
+@media(max-width:600px) { .container { width:calc(100% - 32px); } .nav { min-height:76px; } .heroLuxury { padding-top:56px; padding-bottom:70px; } .heroLuxury h1 { font-size:clamp(40px,10.5vw,55px); } .heroLuxury .lead { font-size:15px; line-height:1.85; } .heroEditorial { min-height:355px; padding:23px; } .heroEditorial::before { width:292px; height:292px; } .heroEditorial::after { width:250px; height:250px; } .heroEmblem { width:208px; height:208px; padding:22px; } .heroEmblem .heroLogo { max-width:158px; } .section { padding:74px 0; } .card { padding:26px; } .step { padding:23px; } .button,.navButton,a.button,a.navButton { width:100%; } }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .card,.button,.navButton { transition:none; } .card:hover,.button:hover,.navButton:hover { transform:none; } }
