@@ -95,14 +95,19 @@ export default function Home() {
             </div>
 
           </div>
-          <div className="heroEditorial" aria-label="KeurFit — persoonlijke medische zorg">
-            <div className="heroEditorialTop"><span>KEURFIT</span><span>MEDISCHE KEURINGEN</span></div>
+          <div className="heroEditorial" aria-label="KeurFit logo">
             <div className="heroEditorialCenter">
               <div className="heroEmblem">
-                <Image src="/keurfit-logo.png" alt="KeurFit" width={420} height={420} priority className="heroLogo" />
+                <Image
+                  src="/keurfit-logo.png"
+                  alt="KeurFit"
+                  width={560}
+                  height={560}
+                  priority
+                  className="heroLogo"
+                />
               </div>
             </div>
-            <div className="heroEditorialBottom"><span>MEDISCHE ZORG MET AANDACHT</span></div>
           </div>
         </div>
       </section>
