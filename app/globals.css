@@ -1740,3 +1740,20 @@ body { font-family: "Helvetica Neue", Arial, sans-serif; background:#fffefa; col
 footer { background:#102b24; }
 @media(max-width:900px) { .container { width:calc(100% - 48px); } .heroLuxury .heroGrid { grid-template-columns:1fr; gap:30px; } .hero.heroLuxury { padding:76px 0 80px; } .heroLuxury .heroEditorial { min-height:370px; } .heroLuxury .heroEmblem { width:min(78vw,370px); } }
 @media(max-width:600px) { .container { width:calc(100% - 36px); } .nav { min-height:75px; } .hero.heroLuxury { padding:58px 0 70px; } .heroLuxury h1 { font-size:clamp(45px,11vw,61px); } .heroLuxury .heroEditorial { min-height:290px; } .heroLuxury .heroEmblem { width:min(76vw,290px); } .section { padding:76px 0; } .sectionTitle { font-size:clamp(35px,9vw,46px); } .card { padding:28px; } .heroLuxury .buttons { margin-top:30px; } }
+
+
+/* KEURFIT — DEFINITIEVE HERO-TITEL EN LEESBAAR FOOTER-WOORDMERK */
+.heroLuxury h1 span { color:#6c8a73; font-style:normal; font-weight:400; }
+.footer .footerWordmark {
+  display:inline-flex; align-items:baseline; gap:0;
+  margin:0 0 20px; text-decoration:none; white-space:nowrap;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(39px,4vw,54px); font-weight:400;
+  line-height:1.1; letter-spacing:-.055em;
+}
+.footer .footerWordmarkKeur { color:#fffdf7; }
+.footer .footerWordmarkFit { color:#d9c69b; }
+.footer .footerWordmark:hover .footerWordmarkKeur { color:#fffdf7; }
+.footer .footerWordmark:hover .footerWordmarkFit { color:#e7d6b1; }
+.footer .footerWordmark:focus-visible { outline:2px solid #d9c69b; outline-offset:6px; }
+@media(max-width:600px) { .footer .footerWordmark { font-size:44px; } }
