@@ -2,11 +2,21 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import nodemailer from "nodemailer";
+
 import { getAdminDb } from "../../../lib/firebase-admin";
+
+import {
+  validDate,
+  validTime,
+  isFutureSlot,
+  slotId,
+} from "../../../lib/booking";
 
 export const runtime = "nodejs";
 
-const noStore = { "Cache-Control": "no-store" };
+const headers = {
+  "Cache-Control": "no-store",
+};
 
 const allowedTypes = new Set([
   "algemeen",
@@ -14,36 +24,39 @@ const allowedTypes = new Set([
   "anders",
 ]);
 
-function clean(value, maxLength) {
-  return typeof value === "string"
-    ? value.trim().slice(0, maxLength)
+const clean = (v, max) =>
+  typeof v === "string"
+    ? v.trim().slice(0, max)
     : "";
-}
+
+const reply = (data, status) =>
+  NextResponse.json(data, { status, headers });
 
 export async function POST(request) {
   if (process.env.INTAKE_ENABLED !== "true") {
-    return NextResponse.json(
+    return reply(
       { error: "De intake is nog niet geopend." },
-      { status: 503, headers: noStore }
+      503
     );
   }
 
   try {
-    const contentType = request.headers.get("content-type") || "";
+    const contentType =
+      request.headers.get("content-type") || "";
 
     if (!contentType.includes("application/json")) {
-      return NextResponse.json(
+      return reply(
         { error: "Ongeldig aanvraagformaat." },
-        { status: 415, headers: noStore }
+        415
       );
     }
 
     const raw = await request.text();
 
     if (raw.length > 12000) {
-      return NextResponse.json(
+      return reply(
         { error: "De aanvraag is te groot." },
-        { status: 413, headers: noStore }
+        413
       );
     }
 
@@ -54,63 +67,153 @@ export async function POST(request) {
     const dateOfBirth = clean(body.dateOfBirth, 10);
     const email = clean(body.email, 254).toLowerCase();
     const phone = clean(body.phone, 40);
-    const assessmentType = clean(body.assessmentType, 30);
-    const zorgdomeinCodes = clean(body.zorgdomeinCodes, 1000);
+    const assessmentType = clean(
+      body.assessmentType,
+      30
+    );
+    const zorgdomeinCodes = clean(
+      body.zorgdomeinCodes,
+      1000
+    );
 
-    const validDate =
-      /^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) &&
-      !Number.isNaN(Date.parse(dateOfBirth)) &&
-      dateOfBirth <= new Date().toISOString().slice(0, 10);
+    const appointmentDate = clean(
+      body.appointmentDate,
+      10
+    );
+
+    const appointmentTime = clean(
+      body.appointmentTime,
+      5
+    );
+
+    const validBirth =
+      validDate(dateOfBirth) &&
+      dateOfBirth <=
+        new Date().toISOString().slice(0, 10);
 
     if (
       !firstName ||
       !lastName ||
-      !validDate ||
+      !validBirth ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       !/^[+0-9()\s-]{6,40}$/.test(phone) ||
       !allowedTypes.has(assessmentType) ||
       !zorgdomeinCodes ||
-      body.accepted !== true
+      body.accepted !== true ||
+      !validDate(appointmentDate) ||
+      !validTime(appointmentTime) ||
+      !isFutureSlot(
+        appointmentDate,
+        appointmentTime
+      )
     ) {
-      return NextResponse.json(
-        { error: "Controleer de ingevulde gegevens." },
-        { status: 400, headers: noStore }
+      return reply(
+        {
+          error:
+            "Controleer de ingevulde gegevens en het tijdslot.",
+        },
+        400
       );
     }
 
-    const reference = `KF-${randomUUID()}`;
     const db = getAdminDb();
 
-    await db.collection("intakeRequests").doc(reference).create({
-      reference,
-      firstName,
-      lastName,
-      dateOfBirth,
-      email,
-      phone,
-      assessmentType,
-      zorgdomeinCodes,
-      accepted: true,
-      status: "nieuw",
-      createdAt: new Date().toISOString(),
-      notificationSent: false,
-    });
+    const reference = `KF-${randomUUID()}`;
+
+    const slotRef = db
+      .collection("bookingSlots")
+      .doc(
+        slotId(
+          appointmentDate,
+          appointmentTime
+        )
+      );
+
+    const intakeRef = db
+      .collection("intakeRequests")
+      .doc(reference);
 
     try {
-      const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT || 465),
-        secure: Number(process.env.SMTP_PORT || 465) === 465,
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASSWORD,
-        },
+      await db.runTransaction(async (tx) => {
+        const slot = await tx.get(slotRef);
+
+        if (
+          !slot.exists ||
+          slot.data().status !== "available" ||
+          slot.data().date !== appointmentDate ||
+          slot.data().time !== appointmentTime ||
+          !isFutureSlot(
+            appointmentDate,
+            appointmentTime
+          )
+        ) {
+          const error = new Error(
+            "Tijdslot is niet meer beschikbaar."
+          );
+
+          error.code = "slot-unavailable";
+
+          throw error;
+        }
+
+        tx.update(slotRef, {
+          status: "booked",
+          reference,
+          updatedAt: new Date().toISOString(),
+        });
+
+        tx.create(intakeRef, {
+          reference,
+          firstName,
+          lastName,
+          dateOfBirth,
+          email,
+          phone,
+          assessmentType,
+          zorgdomeinCodes,
+          appointmentDate,
+          appointmentTime,
+          accepted: true,
+          status: "nieuw",
+          createdAt: new Date().toISOString(),
+          notificationSent: false,
+        });
       });
+    } catch (e) {
+      if (e.code === "slot-unavailable") {
+        return reply(
+          {
+            error:
+              "Dit tijdstip is net geboekt. Kies een ander tijdstip.",
+          },
+          409
+        );
+      }
+
+      throw e;
+    }
+
+    try {
+      const port = Number(
+        process.env.SMTP_PORT || 465
+      );
+
+      const transporter =
+        nodemailer.createTransport({
+          host: process.env.SMTP_HOST,
+          port,
+          secure: port === 465,
+          auth: {
+            user: process.env.SMTP_USER,
+            pass: process.env.SMTP_PASSWORD,
+          },
+        });
 
       await transporter.sendMail({
         from: `"KeurFit" <${process.env.SMTP_USER}>`,
         to: process.env.INTAKE_NOTIFICATION_EMAIL,
-        subject: `Nieuwe intakeaanvraag KeurFit - ${reference}`,
+        subject:
+          `Nieuwe intakeaanvraag KeurFit - ${reference}`,
         text: [
           "Er is een nieuwe aanvraag ontvangen.",
           "",
@@ -118,39 +221,50 @@ export async function POST(request) {
           `Naam: ${firstName} ${lastName}`,
           `E-mail: ${email}`,
           `Telefoon: ${phone}`,
+          `Gewenste datum: ${appointmentDate}`,
+          `Gewenst tijdstip: ${appointmentTime}`,
           "",
-          "De volledige aanvraag is opgeslagen in Firebase.",
-          "Open de aanvraag uitsluitend via beveiligde toegang.",
+          "De afspraak is nog niet definitief bevestigd.",
+          "De volledige aanvraag staat in de beveiligde beheeromgeving.",
         ].join("\n"),
       });
 
-      await db.collection("intakeRequests").doc(reference).update({
+      await intakeRef.update({
         notificationSent: true,
-        notificationSentAt: new Date().toISOString(),
+        notificationSentAt:
+          new Date().toISOString(),
       });
     } catch (mailError) {
-      console.error("Intake notification failed", {
-        reference,
-        message: mailError.message,
-      });
+      console.error(
+        "Intake notification failed:",
+        {
+          reference,
+          message: mailError.message,
+        }
+      );
     }
 
-    return NextResponse.json(
+    return reply(
       {
         success: true,
         reference,
-        message: "Uw aanvraag is ontvangen.",
+        message:
+          "Uw aanvraag is ontvangen. Uw afspraak is nog niet bevestigd.",
       },
-      { status: 201, headers: noStore }
+      201
     );
   } catch (error) {
-    console.error("Intake processing failed:", error.message);
+    console.error(
+      "Intake processing failed:",
+      error.message
+    );
 
-    return NextResponse.json(
+    return reply(
       {
-        error: "Er is iets misgegaan. Probeer het later opnieuw.",
+        error:
+          "Er is iets misgegaan. Probeer het later opnieuw.",
       },
-      { status: 500, headers: noStore }
+      500
     );
   }
 }
