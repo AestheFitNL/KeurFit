@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const field = {
   width: "100%",
@@ -24,28 +24,144 @@ const label = {
 
 const grid = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
+  gridTemplateColumns:
+    "repeat(auto-fit, minmax(230px, 1fr))",
   gap: 20,
 };
 
+const initial = {
+  firstName: "",
+  lastName: "",
+  dateOfBirth: "",
+  email: "",
+  phone: "",
+  assessmentType: "",
+  zorgdomeinCodes: "",
+  appointmentDate: "",
+  appointmentTime: "",
+  accepted: false,
+};
+
+function localToday() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Amsterdam",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
 export default function HomepageIntake() {
-  const [values, setValues] = useState({
-    firstName: "",
-    lastName: "",
-    dateOfBirth: "",
-    email: "",
-    phone: "",
-    assessmentType: "",
-    zorgdomeinCodes: "",
-    accepted: false,
-  });
+  const [values, setValues] = useState(initial);
+
+  const [times, setTimes] = useState([]);
+  const [loadingTimes, setLoadingTimes] =
+    useState(false);
+
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const update = (name, value) => {
     setValues((old) => ({
       ...old,
       [name]: value,
+      ...(name === "appointmentDate"
+        ? { appointmentTime: "" }
+        : {}),
     }));
   };
+
+  useEffect(() => {
+    if (!values.appointmentDate) {
+      setTimes([]);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    setLoadingTimes(true);
+    setTimes([]);
+
+    fetch(
+      `/api/beschikbaarheid?date=${encodeURIComponent(
+        values.appointmentDate
+      )}`,
+      {
+        signal: controller.signal,
+        cache: "no-store",
+      }
+    )
+      .then(async (res) => {
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(
+            data.error ||
+              "Beschikbaarheid niet beschikbaar."
+          );
+        }
+
+        return data;
+      })
+      .then((data) => {
+        setTimes(data.times || []);
+      })
+      .catch((e) => {
+        if (e.name !== "AbortError") {
+          setError(e.message);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoadingTimes(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [values.appointmentDate]);
+
+  async function submit(event) {
+    event.preventDefault();
+
+    if (sending) return;
+
+    setError("");
+    setSuccess("");
+    setSending(true);
+
+    try {
+      const response = await fetch("/api/intake", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(values),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error ||
+            "Verzenden is niet gelukt."
+        );
+      }
+
+      setSuccess(
+        `Uw aanvraag is ontvangen (referentie ${data.reference}). ` +
+          "De afspraak is nog niet definitief; " +
+          "wij beoordelen uw aanvraag eerst."
+      );
+
+      setValues(initial);
+      setTimes([]);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSending(false);
+    }
+  }
 
   return (
     <div
@@ -75,7 +191,8 @@ export default function HomepageIntake() {
 
           <h3
             style={{
-              fontSize: "clamp(1.45rem, 3vw, 2rem)",
+              fontSize:
+                "clamp(1.45rem, 3vw, 2rem)",
               margin: 0,
             }}
           >
@@ -100,14 +217,13 @@ export default function HomepageIntake() {
         videoconsult mogelijk is.
       </p>
 
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-        }}
-      >
+      <form onSubmit={submit}>
         <div style={grid}>
           <div>
-            <label htmlFor="kf-first" style={label}>
+            <label
+              htmlFor="kf-first"
+              style={label}
+            >
               Voornaam
             </label>
 
@@ -115,15 +231,23 @@ export default function HomepageIntake() {
               id="kf-first"
               style={field}
               autoComplete="given-name"
+              required
+              maxLength={100}
               value={values.firstName}
               onChange={(e) =>
-                update("firstName", e.target.value)
+                update(
+                  "firstName",
+                  e.target.value
+                )
               }
             />
           </div>
 
           <div>
-            <label htmlFor="kf-last" style={label}>
+            <label
+              htmlFor="kf-last"
+              style={label}
+            >
               Achternaam
             </label>
 
@@ -131,15 +255,23 @@ export default function HomepageIntake() {
               id="kf-last"
               style={field}
               autoComplete="family-name"
+              required
+              maxLength={100}
               value={values.lastName}
               onChange={(e) =>
-                update("lastName", e.target.value)
+                update(
+                  "lastName",
+                  e.target.value
+                )
               }
             />
           </div>
 
           <div>
-            <label htmlFor="kf-birth" style={label}>
+            <label
+              htmlFor="kf-birth"
+              style={label}
+            >
               Geboortedatum
             </label>
 
@@ -147,15 +279,23 @@ export default function HomepageIntake() {
               id="kf-birth"
               type="date"
               style={field}
+              required
+              max={localToday()}
               value={values.dateOfBirth}
               onChange={(e) =>
-                update("dateOfBirth", e.target.value)
+                update(
+                  "dateOfBirth",
+                  e.target.value
+                )
               }
             />
           </div>
 
           <div>
-            <label htmlFor="kf-email" style={label}>
+            <label
+              htmlFor="kf-email"
+              style={label}
+            >
               E-mailadres
             </label>
 
@@ -164,15 +304,23 @@ export default function HomepageIntake() {
               type="email"
               style={field}
               autoComplete="email"
+              required
+              maxLength={254}
               value={values.email}
               onChange={(e) =>
-                update("email", e.target.value)
+                update(
+                  "email",
+                  e.target.value
+                )
               }
             />
           </div>
 
           <div>
-            <label htmlFor="kf-phone" style={label}>
+            <label
+              htmlFor="kf-phone"
+              style={label}
+            >
               Telefoonnummer
             </label>
 
@@ -181,24 +329,36 @@ export default function HomepageIntake() {
               type="tel"
               style={field}
               autoComplete="tel"
+              required
+              maxLength={40}
               value={values.phone}
               onChange={(e) =>
-                update("phone", e.target.value)
+                update(
+                  "phone",
+                  e.target.value
+                )
               }
             />
           </div>
 
           <div>
-            <label htmlFor="kf-type" style={label}>
+            <label
+              htmlFor="kf-type"
+              style={label}
+            >
               Type CBR-beoordeling
             </label>
 
             <select
               id="kf-type"
               style={field}
+              required
               value={values.assessmentType}
               onChange={(e) =>
-                update("assessmentType", e.target.value)
+                update(
+                  "assessmentType",
+                  e.target.value
+                )
               }
             >
               <option value="">
@@ -218,10 +378,87 @@ export default function HomepageIntake() {
               </option>
             </select>
           </div>
+
+          <div>
+            <label
+              htmlFor="kf-date"
+              style={label}
+            >
+              Gewenste keuringsdatum
+            </label>
+
+            <input
+              id="kf-date"
+              type="date"
+              style={field}
+              required
+              min={localToday()}
+              value={values.appointmentDate}
+              onChange={(e) => {
+                setError("");
+                update(
+                  "appointmentDate",
+                  e.target.value
+                );
+              }}
+            />
+
+            <small>
+              Alleen dagen met beschikbare tijden
+              kunnen worden geboekt.
+            </small>
+          </div>
+
+          <div>
+            <label
+              htmlFor="kf-time"
+              style={label}
+            >
+              Gewenst tijdstip (15 minuten)
+            </label>
+
+            <select
+              id="kf-time"
+              style={field}
+              required
+              disabled={
+                !values.appointmentDate ||
+                loadingTimes ||
+                times.length === 0
+              }
+              value={values.appointmentTime}
+              onChange={(e) =>
+                update(
+                  "appointmentTime",
+                  e.target.value
+                )
+              }
+            >
+              <option value="">
+                {loadingTimes
+                  ? "Tijdstippen laden..."
+                  : times.length
+                    ? "Kies een tijdstip"
+                    : "Geen beschikbare tijdstippen"}
+              </option>
+
+              {times.map((time) => (
+                <option
+                  key={time}
+                  value={time}
+                >
+                  {time}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div style={{ marginTop: 22 }}>
-          <label htmlFor="kf-codes" style={label}>
+          <label
+            htmlFor="kf-codes"
+            style={label}
+          >
             ZorgDomein-code(s)
           </label>
 
@@ -232,10 +469,15 @@ export default function HomepageIntake() {
               ...field,
               resize: "vertical",
             }}
+            required
+            maxLength={1000}
             placeholder="Vul de code(s) van uw CBR-verwijzing in. Eén code per regel."
             value={values.zorgdomeinCodes}
             onChange={(e) =>
-              update("zorgdomeinCodes", e.target.value)
+              update(
+                "zorgdomeinCodes",
+                e.target.value
+              )
             }
           />
         </div>
@@ -263,9 +505,13 @@ export default function HomepageIntake() {
         >
           <input
             type="checkbox"
+            required
             checked={values.accepted}
             onChange={(e) =>
-              update("accepted", e.target.checked)
+              update(
+                "accepted",
+                e.target.checked
+              )
             }
             style={{ marginTop: 5 }}
           />
@@ -281,17 +527,52 @@ export default function HomepageIntake() {
           </span>
         </label>
 
+        {error && (
+          <p
+            role="alert"
+            style={{
+              color: "#a12626",
+              marginTop: 16,
+            }}
+          >
+            {error}
+          </p>
+        )}
+
+        {success && (
+          <p
+            role="status"
+            style={{
+              color: "#1a493b",
+              marginTop: 16,
+            }}
+          >
+            {success}
+          </p>
+        )}
+
         <div style={{ marginTop: 26 }}>
           <button
             className="button"
-            type="button"
-            disabled
+            type="submit"
+            disabled={
+              sending ||
+              !values.appointmentTime
+            }
             style={{
-              opacity: 0.55,
-              cursor: "not-allowed",
+              opacity:
+                sending ||
+                !values.appointmentTime
+                  ? 0.55
+                  : 1,
+              cursor: sending
+                ? "wait"
+                : "pointer",
             }}
           >
-            Aanvraag indienen — binnenkort beschikbaar
+            {sending
+              ? "Aanvraag verzenden..."
+              : "Aanvraag indienen"}
           </button>
         </div>
 
@@ -302,11 +583,10 @@ export default function HomepageIntake() {
             marginTop: 12,
           }}
         >
-          Het formulier is zichtbaar als voorbeeld.
-          Verzenden wordt geactiveerd zodra de
-          beveiligde verwerking gereed is.
-          Er worden nu geen gegevens opgeslagen
-          of verstuurd.
+          Uw gekozen tijdstip wordt voorlopig
+          gereserveerd. De afspraak is pas
+          definitief na onze beoordeling
+          en bevestiging.
         </p>
       </form>
     </div>
