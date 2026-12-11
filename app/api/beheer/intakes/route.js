@@ -1,7 +1,10 @@
 
 import { NextResponse } from "next/server";
-import { getAuth } from "firebase-admin/auth";
-import { getAdminDb } from "../../../../lib/firebase-admin";
+
+import {
+  getAdminAuth,
+  getAdminDb,
+} from "../../../../lib/firebase-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +22,7 @@ function respond(data, status = 200) {
 
 export async function GET(request) {
   try {
+    // Controleer of een Firebase-token is meegestuurd.
     const authorization =
       request.headers.get("authorization") || "";
 
@@ -38,22 +42,30 @@ export async function GET(request) {
       );
     }
 
+    // Haal de toegestane beheerder op uit Vercel.
     const adminUid = process.env.ADMIN_UID;
     const adminEmail = process.env.ADMIN_EMAIL;
 
     if (!adminUid || !adminEmail) {
-      console.error("Admin access configuration missing");
+      console.error(
+        "Admin access configuration missing"
+      );
+
       return respond(
         { error: "Beheer is niet beschikbaar." },
         503
       );
     }
 
-    const decoded = await getAuth().verifyIdToken(
+    // Gebruik Firebase Authentication van dezelfde
+    // benoemde Admin-app als Firebase Firestore.
+    const decoded = await getAdminAuth().verifyIdToken(
       token,
       true
     );
 
+    // Alleen het ingestelde, geverifieerde
+    // beheeraccount krijgt toegang.
     const authorized =
       decoded.uid === adminUid &&
       decoded.email?.toLowerCase() ===
@@ -67,12 +79,15 @@ export async function GET(request) {
       );
     }
 
+    // Haal maximaal 50 recente intakeaanvragen op.
     const snapshot = await getAdminDb()
       .collection("intakeRequests")
       .orderBy("createdAt", "desc")
       .limit(50)
       .get();
 
+    // Zet Firestore-documenten om naar gegevens
+    // voor de beheeromgeving.
     const requests = snapshot.docs.map((doc) => {
       const data = doc.data();
 
@@ -92,8 +107,13 @@ export async function GET(request) {
       };
     });
 
-    return respond({ requests });
+    return respond(
+      { requests },
+      200
+    );
   } catch (error) {
+    // Ongeldige, ingetrokken of verlopen
+    // Firebase Authentication-sessie.
     if (
       error.code?.startsWith("auth/") ||
       error.code === "app/invalid-credential"
@@ -104,10 +124,19 @@ export async function GET(request) {
       );
     }
 
-    console.error("Beheer API error:", error.message);
+    // Log technische fouten alleen op de server.
+    // Er worden geen vertrouwelijke gegevens
+    // naar de browser teruggestuurd.
+    console.error(
+      "Beheer API error:",
+      error.message
+    );
 
     return respond(
-      { error: "Aanvragen konden niet worden geladen." },
+      {
+        error:
+          "Aanvragen konden niet worden geladen.",
+      },
       500
     );
   }
