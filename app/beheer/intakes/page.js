@@ -16,6 +16,22 @@ const typeLabels = {
   anders: "Ander CBR-artsenformulier / onbekend",
 };
 
+function formatAppointmentDate(date) {
+  if (!date) return "Niet opgegeven";
+
+  const parsed = new Date(`${date}T12:00:00Z`);
+
+  if (Number.isNaN(parsed.getTime())) return date;
+
+  return new Intl.DateTimeFormat("nl-NL", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(parsed);
+}
+
 export default function BeheerIntakes() {
   const router = useRouter();
 
@@ -38,6 +54,9 @@ export default function BeheerIntakes() {
         }
 
         try {
+          setError("");
+          setLoading(true);
+
           const token = await user.getIdToken();
 
           const response = await fetch(
@@ -70,8 +89,7 @@ export default function BeheerIntakes() {
           setRequests(result.requests || []);
         } catch (err) {
           setError(
-            err.message ||
-              "Er is iets misgegaan."
+            err.message || "Er is iets misgegaan."
           );
         } finally {
           setLoading(false);
@@ -146,13 +164,39 @@ export default function BeheerIntakes() {
             </p>
           </div>
 
-          <button
-            className="button"
-            type="button"
-            onClick={logout}
+          <div
+            style={{
+              display: "flex",
+              gap: 12,
+              flexWrap: "wrap",
+            }}
           >
-            Uitloggen
-          </button>
+            <button
+              className="button"
+              type="button"
+              onClick={() =>
+                router.push("/beheer/agenda")
+              }
+              style={{
+                background: "#183a30",
+                color: "#fff",
+              }}
+            >
+              Agenda beheren
+            </button>
+
+            <button
+              className="button"
+              type="button"
+              onClick={logout}
+              style={{
+                background: "#edf1ed",
+                color: "#183a30",
+              }}
+            >
+              Uitloggen
+            </button>
+          </div>
         </header>
 
         {loading && (
@@ -160,7 +204,10 @@ export default function BeheerIntakes() {
         )}
 
         {error && (
-          <p role="alert" style={{ color: "#a12626" }}>
+          <p
+            role="alert"
+            style={{ color: "#a12626" }}
+          >
             {error}
           </p>
         )}
@@ -218,9 +265,27 @@ export default function BeheerIntakes() {
                           : "Datum onbekend"}
                       </p>
 
+                      {item.appointmentDate &&
+                        item.appointmentTime && (
+                          <p
+                            style={{
+                              color: "#1a493b",
+                              fontWeight: 600,
+                            }}
+                          >
+                            Gewenste afspraak:{" "}
+                            {formatAppointmentDate(
+                              item.appointmentDate
+                            )}{" "}
+                            om {item.appointmentTime}
+                          </p>
+                        )}
+
                       <p>
                         Status:{" "}
-                        <strong>{item.status}</strong>
+                        <strong>
+                          {item.status}
+                        </strong>
                       </p>
                     </div>
 
@@ -253,12 +318,16 @@ export default function BeheerIntakes() {
                       }}
                     >
                       <p>
-                        <strong>Aanvraagnummer:</strong>{" "}
+                        <strong>
+                          Aanvraagnummer:
+                        </strong>{" "}
                         {item.reference}
                       </p>
 
                       <p>
-                        <strong>Geboortedatum:</strong>{" "}
+                        <strong>
+                          Geboortedatum:
+                        </strong>{" "}
                         {item.dateOfBirth}
                       </p>
 
@@ -273,13 +342,35 @@ export default function BeheerIntakes() {
                       </p>
 
                       <p>
-                        <strong>Type beoordeling:</strong>{" "}
+                        <strong>
+                          Gewenste keuringsdatum:
+                        </strong>{" "}
+                        {formatAppointmentDate(
+                          item.appointmentDate
+                        )}
+                      </p>
+
+                      <p>
+                        <strong>
+                          Gewenst tijdstip:
+                        </strong>{" "}
+                        {item.appointmentTime
+                          ? `${item.appointmentTime} uur`
+                          : "Niet opgegeven"}
+                      </p>
+
+                      <p>
+                        <strong>
+                          Type beoordeling:
+                        </strong>{" "}
                         {typeLabels[
                           item.assessmentType
                         ] || item.assessmentType}
                       </p>
 
-                      <div style={{ marginTop: 20 }}>
+                      <div
+                        style={{ marginTop: 20 }}
+                      >
                         <strong>
                           ZorgDomein-code(s):
                         </strong>
