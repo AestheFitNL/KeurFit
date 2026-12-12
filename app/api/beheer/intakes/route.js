@@ -167,6 +167,8 @@ async function emailPaymentLink(intake, reference, url) {
     `Gewenste afspraak: ${date} om ${time} uur\n\n` +
     `Je afspraak is pas definitief na betaling en bevestiging ` +
     `door KeurFit.\n\n` +
+    `KeurFit is onderdeel van AestheFit.\n` +
+    `Daarom kan bij je betaling via Mollie en bij je online afspraak via Zoom de naam AestheFit worden weergegeven. Dit hoort bij je afspraak met KeurFit.\n\n` +
     `Met vriendelijke groet,\n` +
     `KeurFit\n` +
     `info@keurfit.nl`;
@@ -217,6 +219,17 @@ async function emailPaymentLink(intake, reference, url) {
                 ${escapeHtml(url)}
               </a>
             </p>
+
+            <div style="margin:24px 0;padding:17px 20px;background:#f1f5f1;border-radius:10px">
+              <p style="font-size:14px;font-weight:bold;color:#183a30;margin:0 0 8px">
+                KeurFit is onderdeel van AestheFit
+              </p>
+              <p style="font-size:13px;line-height:1.7;color:#53665c;margin:0">
+                Daarom kan bij je betaling via Mollie en bij je online afspraak
+                via Zoom de naam AestheFit worden weergegeven.
+                Dit hoort bij je afspraak met KeurFit.
+              </p>
+            </div>
 
             <hr style="border:0;border-top:1px solid #e1e9e3">
 
