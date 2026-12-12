@@ -1,10 +1,8 @@
-
 import { NextResponse } from "next/server";
 import { randomInt } from "node:crypto";
 import nodemailer from "nodemailer";
 
 import { getAdminDb } from "../../../lib/firebase-admin";
-
 import {
   validDate,
   validTime,
@@ -75,9 +73,7 @@ function getTransporter() {
     !process.env.SMTP_USER ||
     !process.env.SMTP_PASSWORD
   ) {
-    throw new Error(
-      "SMTP-configuratie ontbreekt."
-    );
+    throw new Error("SMTP-configuratie ontbreekt.");
   }
 
   return nodemailer.createTransport({
@@ -233,6 +229,17 @@ function buildPatientEmail({
       Bewaar uw aanvraagnummer voor eventuele vragen over uw aanvraag.
     </p>
 
+    <div style="margin:24px 0 0 0;padding:17px 20px;background-color:#f1f5f9;border-radius:8px;">
+      <p style="font-size:14px;font-weight:700;color:#17324d;margin:0 0 8px 0;">
+        KeurFit is onderdeel van AestheFit
+      </p>
+      <p style="font-size:13px;line-height:1.7;color:#475569;margin:0;">
+        KeurFit verzorgt de medische keuringen en beoordelingen binnen AestheFit.
+        Daarom kan bij uw betaling via Mollie en bij uw online afspraak via Zoom
+        de naam AestheFit worden weergegeven. Dit hoort bij uw afspraak met KeurFit.
+      </p>
+    </div>
+
     <p style="font-size:14px;line-height:1.8;color:#334155;margin:28px 0 0 0;">
       Met vriendelijke groet,<br>
       <strong>Team KeurFit</strong>
@@ -266,6 +273,10 @@ function buildPatientEmail({
     "Wij beoordelen uw aanvraag en nemen contact met u op als aanvullende informatie nodig is.",
     "",
     "Bewaar uw aanvraagnummer voor eventuele vragen.",
+    "",
+    "KEURFIT EN AESTHEFIT",
+    "",
+    "KeurFit is onderdeel van AestheFit. Daarom kan bij uw betaling via Mollie en bij uw online afspraak via Zoom de naam AestheFit worden weergegeven. Dit hoort bij uw afspraak met KeurFit.",
     "",
     "Heeft u vragen? Neem dan contact op via info@keurfit.nl.",
     "",
