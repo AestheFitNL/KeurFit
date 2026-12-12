@@ -58,9 +58,9 @@ function formatDate(date) {
 async function getMolliePayment(id) {
   const key = process.env.MOLLIE_API_KEY;
 
-  if (!key || !key.startsWith("test_")) {
+  if (!key || !/^live_[a-zA-Z0-9]+$/.test(key)) {
     throw new Error(
-      "Mollie-testconfiguratie ontbreekt."
+      "MOLLIE_API_KEY moet een geldige Mollie live-API-sleutel zijn."
     );
   }
 
