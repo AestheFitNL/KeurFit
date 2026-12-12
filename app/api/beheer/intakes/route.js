@@ -90,9 +90,9 @@ async function authorize(request) {
 async function mollie(path, options = {}) {
   const key = process.env.MOLLIE_API_KEY;
 
-  if (!key || !key.startsWith("test_")) {
+  if (!key || !/^live_[a-zA-Z0-9]+$/.test(key)) {
     throw new Error(
-      "MOLLIE_API_KEY moet voorlopig een test-sleutel zijn."
+      "MOLLIE_API_KEY moet een geldige Mollie live-API-sleutel zijn."
     );
   }
 
