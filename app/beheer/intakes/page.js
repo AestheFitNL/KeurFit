@@ -21,7 +21,9 @@ function formatAppointmentDate(date) {
 
   const parsed = new Date(`${date}T12:00:00Z`);
 
-  if (Number.isNaN(parsed.getTime())) return date;
+  if (Number.isNaN(parsed.getTime())) {
+    return date;
+  }
 
   return new Intl.DateTimeFormat("nl-NL", {
     weekday: "long",
@@ -38,7 +40,9 @@ export default function BeheerIntakes() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [expanded, setExpanded] = useState(null);
+  const [cancelling, setCancelling] = useState(null);
 
   useEffect(() => {
     const auth = getAuth(firebaseApp);
@@ -54,8 +58,8 @@ export default function BeheerIntakes() {
         }
 
         try {
-          setError("");
           setLoading(true);
+          setError("");
 
           const token = await user.getIdToken();
 
@@ -104,6 +108,84 @@ export default function BeheerIntakes() {
     setRequests([]);
     await signOut(getAuth(firebaseApp));
     router.replace("/beheer/login");
+  }
+
+  async function cancelRequest(item) {
+    if (cancelling) return;
+
+    const confirmed = window.confirm(
+      `Weet je zeker dat je de aanvraag van ` +
+      `${item.firstName} ${item.lastName} wilt annuleren?\n\n` +
+      `Aanvraagnummer: ${item.reference}\n` +
+      `Afspraak: ${item.appointmentDate || "Onbekend"} ` +
+      `${item.appointmentTime || ""}\n\n` +
+      `Het tijdslot wordt, indien mogelijk, opnieuw beschikbaar.`
+    );
+
+    if (!confirmed) return;
+
+    setCancelling(item.reference);
+    setError("");
+    setMessage("");
+
+    try {
+      const auth = getAuth(firebaseApp);
+      const user = auth.currentUser;
+
+      if (!user) {
+        router.replace("/beheer/login");
+        return;
+      }
+
+      const token = await user.getIdToken();
+
+      const response = await fetch(
+        "/api/beheer/intakes",
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            reference: item.reference,
+            action: "cancel",
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error || "Annuleren is mislukt."
+        );
+      }
+
+      setRequests((previous) =>
+        previous.map((request) =>
+          request.reference === item.reference
+            ? {
+                ...request,
+                status: "geannuleerd",
+                cancelledAt:
+                  new Date().toISOString(),
+                slotReleased:
+                  result.slotReleased === true,
+              }
+            : request
+        )
+      );
+
+      setMessage(result.message);
+    } catch (err) {
+      setError(
+        err.message ||
+          "De aanvraag kon niet worden geannuleerd."
+      );
+    } finally {
+      setCancelling(null);
+    }
   }
 
   const cardStyle = {
@@ -206,13 +288,33 @@ export default function BeheerIntakes() {
         {error && (
           <p
             role="alert"
-            style={{ color: "#a12626" }}
+            style={{
+              color: "#a12626",
+              background: "#fff0f0",
+              padding: 14,
+              borderRadius: 10,
+            }}
           >
             {error}
           </p>
         )}
 
-        {!loading && !error && (
+        {message && (
+          <p
+            role="status"
+            style={{
+              color: "#17603a",
+              background: "#e5f0e8",
+              padding: 14,
+              borderRadius: 10,
+              marginBottom: 20,
+            }}
+          >
+            {message}
+          </p>
+        )}
+
+        {!loading && (
           <>
             <p style={{ marginBottom: 20 }}>
               <strong>{requests.length}</strong>{" "}
@@ -222,7 +324,7 @@ export default function BeheerIntakes() {
               weergegeven (maximaal 50).
             </p>
 
-            {requests.length === 0 && (
+            {requests.length === 0 && !error && (
               <div style={cardStyle}>
                 Er zijn nog geen intakeaanvragen.
               </div>
@@ -232,10 +334,22 @@ export default function BeheerIntakes() {
               const isOpen =
                 expanded === item.reference;
 
+              const isCancelled =
+                item.status === "geannuleerd";
+
+              const isCancelling =
+                cancelling === item.reference;
+
               return (
                 <article
                   key={item.reference}
-                  style={cardStyle}
+                  style={{
+                    ...cardStyle,
+                    borderColor: isCancelled
+                      ? "#e3d6d6"
+                      : "#dfe7e0",
+                    opacity: isCancelled ? 0.85 : 1,
+                  }}
                 >
                   <div
                     style={{
@@ -283,7 +397,13 @@ export default function BeheerIntakes() {
 
                       <p>
                         Status:{" "}
-                        <strong>
+                        <strong
+                          style={{
+                            color: isCancelled
+                              ? "#a12626"
+                              : "#183a30",
+                          }}
+                        >
                           {item.status}
                         </strong>
                       </p>
@@ -337,7 +457,9 @@ export default function BeheerIntakes() {
                       </p>
 
                       <p>
-                        <strong>Telefoon:</strong>{" "}
+                        <strong>
+                          Telefoon:
+                        </strong>{" "}
                         {item.phone}
                       </p>
 
@@ -400,6 +522,91 @@ export default function BeheerIntakes() {
                           ? "verzonden"
                           : "niet bevestigd"}
                       </p>
+
+                      {isCancelled && (
+                        <div
+                          style={{
+                            marginTop: 18,
+                            padding: 14,
+                            background: "#fff4f4",
+                            borderRadius: 10,
+                            color: "#8e3030",
+                          }}
+                        >
+                          <strong>
+                            Aanvraag geannuleerd
+                          </strong>
+
+                          {item.cancelledAt && (
+                            <p style={{ marginTop: 6 }}>
+                              Geannuleerd op{" "}
+                              {new Date(
+                                item.cancelledAt
+                              ).toLocaleString("nl-NL")}
+                            </p>
+                          )}
+
+                          <p style={{ marginTop: 6 }}>
+                            {item.slotReleased
+                              ? "Het tijdslot is opnieuw beschikbaar gemaakt."
+                              : "Er is geen tijdslot vrijgegeven."}
+                          </p>
+                        </div>
+                      )}
+
+                      {!isCancelled && (
+                        <div
+                          style={{
+                            marginTop: 24,
+                            paddingTop: 18,
+                            borderTop:
+                              "1px solid #e1e9e3",
+                          }}
+                        >
+                          <button
+                            type="button"
+                            disabled={
+                              !!cancelling
+                            }
+                            onClick={() =>
+                              cancelRequest(item)
+                            }
+                            style={{
+                              border:
+                                "1px solid #b43b3b",
+                              background: "#fff",
+                              color: "#a12626",
+                              borderRadius: 10,
+                              padding: "12px 18px",
+                              fontWeight: 700,
+                              fontSize: 14,
+                              cursor: cancelling
+                                ? "wait"
+                                : "pointer",
+                              opacity: cancelling
+                                ? 0.6
+                                : 1,
+                            }}
+                          >
+                            {isCancelling
+                              ? "Annuleren..."
+                              : "Aanvraag annuleren"}
+                          </button>
+
+                          <p
+                            style={{
+                              marginTop: 10,
+                              fontSize: 13,
+                              color: "#64766b",
+                            }}
+                          >
+                            De aanvraag blijft bewaard.
+                            Een toekomstig gereserveerd
+                            tijdslot wordt automatisch
+                            vrijgegeven.
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </article>
