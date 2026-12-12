@@ -1,13 +1,14 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+
 import {
   getAuth,
   onAuthStateChanged,
   signOut,
 } from "firebase/auth";
+
 import { firebaseApp } from "../../../lib/firebase";
 
 const typeLabels = {
@@ -16,8 +17,18 @@ const typeLabels = {
   anders: "Ander CBR-artsenformulier / onbekend",
 };
 
+const statusLabels = {
+  nieuw: "Nieuw",
+  wacht_op_betaling: "Wacht op betaling",
+  betaald: "Betaald",
+  bevestigd: "Bevestigd",
+  geannuleerd: "Geannuleerd",
+};
+
 function formatAppointmentDate(date) {
-  if (!date) return "Niet opgegeven";
+  if (!date) {
+    return "Niet opgegeven";
+  }
 
   const parsed = new Date(`${date}T12:00:00Z`);
 
@@ -34,6 +45,35 @@ function formatAppointmentDate(date) {
   }).format(parsed);
 }
 
+function formatDateTime(date) {
+  if (!date) {
+    return "Niet bekend";
+  }
+
+  const parsed = new Date(date);
+
+  return Number.isNaN(parsed.getTime())
+    ? date
+    : parsed.toLocaleString("nl-NL");
+}
+
+const cardStyle = {
+  background: "#fff",
+  border: "1px solid #dfe7e0",
+  borderRadius: 16,
+  padding: 22,
+  marginBottom: 16,
+};
+
+const buttonStyle = {
+  border: "none",
+  borderRadius: 10,
+  padding: "12px 18px",
+  fontWeight: 700,
+  fontSize: 14,
+  cursor: "pointer",
+};
+
 export default function BeheerIntakes() {
   const router = useRouter();
 
@@ -42,7 +82,42 @@ export default function BeheerIntakes() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [expanded, setExpanded] = useState(null);
-  const [cancelling, setCancelling] = useState(null);
+  const [busy, setBusy] = useState(null);
+
+  async function loadRequests(user) {
+    const token = await user.getIdToken();
+
+    const response = await fetch(
+      "/api/beheer/intakes",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        cache: "no-store",
+      }
+    );
+
+    if (
+      response.status === 401 ||
+      response.status === 403
+    ) {
+      await signOut(getAuth(firebaseApp));
+      router.replace("/beheer/login");
+
+      throw new Error("Je sessie is verlopen.");
+    }
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.error ||
+          "Aanvragen konden niet worden geladen."
+      );
+    }
+
+    setRequests(result.requests || []);
+  }
 
   useEffect(() => {
     const auth = getAuth(firebaseApp);
@@ -61,39 +136,11 @@ export default function BeheerIntakes() {
           setLoading(true);
           setError("");
 
-          const token = await user.getIdToken();
-
-          const response = await fetch(
-            "/api/beheer/intakes",
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-              cache: "no-store",
-            }
-          );
-
-          if (!response.ok) {
-            if (
-              response.status === 401 ||
-              response.status === 403
-            ) {
-              await signOut(auth);
-              router.replace("/beheer/login");
-              return;
-            }
-
-            throw new Error(
-              "Aanvragen konden niet worden geladen."
-            );
-          }
-
-          const result = await response.json();
-
-          setRequests(result.requests || []);
+          await loadRequests(user);
         } catch (err) {
           setError(
-            err.message || "Er is iets misgegaan."
+            err.message ||
+              "Er is iets misgegaan."
           );
         } finally {
           setLoading(false);
@@ -106,25 +153,56 @@ export default function BeheerIntakes() {
 
   async function logout() {
     setRequests([]);
+
     await signOut(getAuth(firebaseApp));
+
     router.replace("/beheer/login");
   }
 
-  async function cancelRequest(item) {
-    if (cancelling) return;
+  async function performAction(item, action) {
+    if (busy) {
+      return;
+    }
 
-    const confirmed = window.confirm(
-      `Weet je zeker dat je de aanvraag van ` +
-      `${item.firstName} ${item.lastName} wilt annuleren?\n\n` +
-      `Aanvraagnummer: ${item.reference}\n` +
-      `Afspraak: ${item.appointmentDate || "Onbekend"} ` +
-      `${item.appointmentTime || ""}\n\n` +
-      `Het tijdslot wordt, indien mogelijk, opnieuw beschikbaar.`
-    );
+    if (action === "cancel") {
+      const confirmed = window.confirm(
+        `Weet je zeker dat je de aanvraag van ` +
+          `${item.firstName} ${item.lastName} wilt annuleren?\n\n` +
+          `Aanvraagnummer: ${item.reference}\n` +
+          `Afspraak: ${item.appointmentDate || "Onbekend"} ` +
+          `${item.appointmentTime || ""}\n\n` +
+          "Het tijdslot wordt, indien mogelijk, opnieuw beschikbaar."
+      );
 
-    if (!confirmed) return;
+      if (!confirmed) {
+        return;
+      }
+    }
 
-    setCancelling(item.reference);
+    if (action === "approve") {
+      const confirmed = window.confirm(
+        `Aanvraag ${item.reference} goedkeuren en automatisch ` +
+          `een Mollie-betaallink van € 49,00 naar ` +
+          `${item.email} mailen?`
+      );
+
+      if (!confirmed) {
+        return;
+      }
+    }
+
+    if (action === "resend") {
+      const confirmed = window.confirm(
+        `De bestaande betaallink opnieuw naar ` +
+          `${item.email} mailen?`
+      );
+
+      if (!confirmed) {
+        return;
+      }
+    }
+
+    setBusy(item.reference);
     setError("");
     setMessage("");
 
@@ -149,7 +227,7 @@ export default function BeheerIntakes() {
           },
           body: JSON.stringify({
             reference: item.reference,
-            action: "cancel",
+            action,
           }),
         }
       );
@@ -158,43 +236,26 @@ export default function BeheerIntakes() {
 
       if (!response.ok) {
         throw new Error(
-          result.error || "Annuleren is mislukt."
+          result.error ||
+            "De actie is mislukt."
         );
       }
 
-      setRequests((previous) =>
-        previous.map((request) =>
-          request.reference === item.reference
-            ? {
-                ...request,
-                status: "geannuleerd",
-                cancelledAt:
-                  new Date().toISOString(),
-                slotReleased:
-                  result.slotReleased === true,
-              }
-            : request
-        )
+      setMessage(
+        result.message ||
+          "De actie is uitgevoerd."
       );
 
-      setMessage(result.message);
+      await loadRequests(user);
     } catch (err) {
       setError(
         err.message ||
-          "De aanvraag kon niet worden geannuleerd."
+          "De actie kon niet worden uitgevoerd."
       );
     } finally {
-      setCancelling(null);
+      setBusy(null);
     }
   }
-
-  const cardStyle = {
-    background: "#fff",
-    border: "1px solid #dfe7e0",
-    borderRadius: 16,
-    padding: 22,
-    marginBottom: 16,
-  };
 
   return (
     <main
@@ -254,8 +315,8 @@ export default function BeheerIntakes() {
             }}
           >
             <button
-              className="button"
               type="button"
+              className="button"
               onClick={() =>
                 router.push("/beheer/agenda")
               }
@@ -268,8 +329,8 @@ export default function BeheerIntakes() {
             </button>
 
             <button
-              className="button"
               type="button"
+              className="button"
               onClick={logout}
               style={{
                 background: "#edf1ed",
@@ -282,7 +343,9 @@ export default function BeheerIntakes() {
         </header>
 
         {loading && (
-          <p role="status">Aanvragen laden...</p>
+          <p role="status">
+            Aanvragen laden...
+          </p>
         )}
 
         {error && (
@@ -317,7 +380,9 @@ export default function BeheerIntakes() {
         {!loading && (
           <>
             <p style={{ marginBottom: 20 }}>
-              <strong>{requests.length}</strong>{" "}
+              <strong>
+                {requests.length}
+              </strong>{" "}
               {requests.length === 1
                 ? "aanvraag"
                 : "aanvragen"}{" "}
@@ -337,8 +402,22 @@ export default function BeheerIntakes() {
               const isCancelled =
                 item.status === "geannuleerd";
 
-              const isCancelling =
-                cancelling === item.reference;
+              const isBusy =
+                busy === item.reference;
+
+              const canApprove =
+                item.status === "nieuw" &&
+                !item.paymentId;
+
+              const canResend =
+                item.status === "wacht_op_betaling" &&
+                !!item.paymentId;
+
+              const canCancel =
+                !isCancelled &&
+                !["betaald", "bevestigd"].includes(
+                  item.status
+                );
 
               return (
                 <article
@@ -348,13 +427,16 @@ export default function BeheerIntakes() {
                     borderColor: isCancelled
                       ? "#e3d6d6"
                       : "#dfe7e0",
-                    opacity: isCancelled ? 0.85 : 1,
+                    opacity: isCancelled
+                      ? 0.85
+                      : 1,
                   }}
                 >
                   <div
                     style={{
                       display: "flex",
-                      justifyContent: "space-between",
+                      justifyContent:
+                        "space-between",
                       gap: 16,
                       flexWrap: "wrap",
                     }}
@@ -373,9 +455,9 @@ export default function BeheerIntakes() {
 
                       <p>
                         {item.createdAt
-                          ? new Date(
+                          ? formatDateTime(
                               item.createdAt
-                            ).toLocaleString("nl-NL")
+                            )
                           : "Datum onbekend"}
                       </p>
 
@@ -391,7 +473,8 @@ export default function BeheerIntakes() {
                             {formatAppointmentDate(
                               item.appointmentDate
                             )}{" "}
-                            om {item.appointmentTime}
+                            om{" "}
+                            {item.appointmentTime}
                           </p>
                         )}
 
@@ -401,12 +484,28 @@ export default function BeheerIntakes() {
                           style={{
                             color: isCancelled
                               ? "#a12626"
+                              : item.status === "betaald"
+                              ? "#17603a"
                               : "#183a30",
                           }}
                         >
-                          {item.status}
+                          {statusLabels[item.status] ||
+                            item.status}
                         </strong>
                       </p>
+
+                      {item.paymentId && (
+                        <p
+                          style={{
+                            fontSize: 13,
+                            color: "#53665c",
+                          }}
+                        >
+                          Mollie:{" "}
+                          {item.paymentStatus ||
+                            "onbekend"}
+                        </p>
+                      )}
                     </div>
 
                     <button
@@ -452,7 +551,9 @@ export default function BeheerIntakes() {
                       </p>
 
                       <p>
-                        <strong>E-mail:</strong>{" "}
+                        <strong>
+                          E-mail:
+                        </strong>{" "}
                         {item.email}
                       </p>
 
@@ -487,11 +588,14 @@ export default function BeheerIntakes() {
                         </strong>{" "}
                         {typeLabels[
                           item.assessmentType
-                        ] || item.assessmentType}
+                        ] ||
+                          item.assessmentType}
                       </p>
 
                       <div
-                        style={{ marginTop: 20 }}
+                        style={{
+                          marginTop: 20,
+                        }}
                       >
                         <strong>
                           ZorgDomein-code(s):
@@ -499,11 +603,14 @@ export default function BeheerIntakes() {
 
                         <pre
                           style={{
-                            whiteSpace: "pre-wrap",
-                            overflowWrap: "anywhere",
+                            whiteSpace:
+                              "pre-wrap",
+                            overflowWrap:
+                              "anywhere",
                             font: "inherit",
                             padding: 16,
-                            background: "#f1f5f1",
+                            background:
+                              "#f1f5f1",
                             borderRadius: 10,
                           }}
                         >
@@ -523,12 +630,55 @@ export default function BeheerIntakes() {
                           : "niet bevestigd"}
                       </p>
 
+                      {item.paymentId && (
+                        <div
+                          style={{
+                            padding: 16,
+                            borderRadius: 10,
+                            background:
+                              "#f1f5f1",
+                            marginTop: 18,
+                          }}
+                        >
+                          <strong>
+                            Betaling € 49,00
+                            inclusief btw
+                          </strong>
+
+                          <p>
+                            Mollie-ID:{" "}
+                            {item.paymentId}
+                          </p>
+
+                          <p>
+                            Betaallink e-mail:{" "}
+                            {item.paymentEmailSent
+                              ? `verzonden op ${formatDateTime(
+                                  item.paymentEmailSentAt
+                                )}`
+                              : "nog niet bevestigd"}
+                          </p>
+
+                          {item.paidAt && (
+                            <p>
+                              <strong>
+                                Betaald op:
+                              </strong>{" "}
+                              {formatDateTime(
+                                item.paidAt
+                              )}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
                       {isCancelled && (
                         <div
                           style={{
                             marginTop: 18,
                             padding: 14,
-                            background: "#fff4f4",
+                            background:
+                              "#fff4f4",
                             borderRadius: 10,
                             color: "#8e3030",
                           }}
@@ -538,15 +688,23 @@ export default function BeheerIntakes() {
                           </strong>
 
                           {item.cancelledAt && (
-                            <p style={{ marginTop: 6 }}>
+                            <p
+                              style={{
+                                marginTop: 6,
+                              }}
+                            >
                               Geannuleerd op{" "}
-                              {new Date(
+                              {formatDateTime(
                                 item.cancelledAt
-                              ).toLocaleString("nl-NL")}
+                              )}
                             </p>
                           )}
 
-                          <p style={{ marginTop: 6 }}>
+                          <p
+                            style={{
+                              marginTop: 6,
+                            }}
+                          >
                             {item.slotReleased
                               ? "Het tijdslot is opnieuw beschikbaar gemaakt."
                               : "Er is geen tijdslot vrijgegeven."}
@@ -561,49 +719,122 @@ export default function BeheerIntakes() {
                             paddingTop: 18,
                             borderTop:
                               "1px solid #e1e9e3",
+                            display: "flex",
+                            gap: 12,
+                            flexWrap: "wrap",
+                            alignItems:
+                              "center",
                           }}
                         >
-                          <button
-                            type="button"
-                            disabled={
-                              !!cancelling
-                            }
-                            onClick={() =>
-                              cancelRequest(item)
-                            }
-                            style={{
-                              border:
-                                "1px solid #b43b3b",
-                              background: "#fff",
-                              color: "#a12626",
-                              borderRadius: 10,
-                              padding: "12px 18px",
-                              fontWeight: 700,
-                              fontSize: 14,
-                              cursor: cancelling
-                                ? "wait"
-                                : "pointer",
-                              opacity: cancelling
-                                ? 0.6
-                                : 1,
-                            }}
-                          >
-                            {isCancelling
-                              ? "Annuleren..."
-                              : "Aanvraag annuleren"}
-                          </button>
+                          {canApprove && (
+                            <button
+                              type="button"
+                              disabled={!!busy}
+                              onClick={() =>
+                                performAction(
+                                  item,
+                                  "approve"
+                                )
+                              }
+                              style={{
+                                ...buttonStyle,
+                                background:
+                                  "#183a30",
+                                color: "#fff",
+                                opacity: busy
+                                  ? 0.6
+                                  : 1,
+                              }}
+                            >
+                              {isBusy
+                                ? "Betaallink aanmaken..."
+                                : "Goedkeuren en betaallink versturen"}
+                            </button>
+                          )}
+
+                          {canResend && (
+                            <button
+                              type="button"
+                              disabled={!!busy}
+                              onClick={() =>
+                                performAction(
+                                  item,
+                                  "resend"
+                                )
+                              }
+                              style={{
+                                ...buttonStyle,
+                                background:
+                                  "#e5f0e8",
+                                color: "#183a30",
+                                opacity: busy
+                                  ? 0.6
+                                  : 1,
+                              }}
+                            >
+                              {isBusy
+                                ? "Versturen..."
+                                : "Betaallink opnieuw mailen"}
+                            </button>
+                          )}
+
+                          {canCancel && (
+                            <button
+                              type="button"
+                              disabled={!!busy}
+                              onClick={() =>
+                                performAction(
+                                  item,
+                                  "cancel"
+                                )
+                              }
+                              style={{
+                                ...buttonStyle,
+                                border:
+                                  "1px solid #b43b3b",
+                                background: "#fff",
+                                color: "#a12626",
+                                opacity: busy
+                                  ? 0.6
+                                  : 1,
+                              }}
+                            >
+                              {isBusy
+                                ? "Bezig..."
+                                : "Aanvraag annuleren"}
+                            </button>
+                          )}
+
+                          {item.status === "betaald" && (
+                            <p
+                              style={{
+                                color: "#17603a",
+                                fontWeight: 700,
+                              }}
+                            >
+                              Betaling ontvangen.
+                              Definitieve bevestiging
+                              en Zoom-link volgen in
+                              de volgende
+                              integratiestap.
+                            </p>
+                          )}
 
                           <p
                             style={{
-                              marginTop: 10,
+                              width: "100%",
+                              marginTop: 0,
                               fontSize: 13,
                               color: "#64766b",
                             }}
                           >
-                            De aanvraag blijft bewaard.
-                            Een toekomstig gereserveerd
-                            tijdslot wordt automatisch
-                            vrijgegeven.
+                            De aanvraag blijft
+                            bewaard. Een toekomstig
+                            gereserveerd tijdslot
+                            wordt bij annulering
+                            alleen vrijgegeven als
+                            er geen actieve
+                            betaling is.
                           </p>
                         </div>
                       )}
