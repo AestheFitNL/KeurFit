@@ -105,11 +105,6 @@ async function authorize(request) {
   }
 }
 
-/**
- * GET /api/beheer/intakes
- *
- * Haalt maximaal 50 intakeaanvragen op.
- */
 export async function GET(request) {
   try {
     const auth = await authorize(request);
@@ -149,6 +144,8 @@ export async function GET(request) {
         createdAt: data.createdAt || "",
         notificationSent:
           data.notificationSent === true,
+        patientEmailSent:
+          data.patientEmailSent === true,
         cancelledAt: data.cancelledAt || "",
         slotReleased:
           data.slotReleased === true,
@@ -172,23 +169,6 @@ export async function GET(request) {
   }
 }
 
-/**
- * PATCH /api/beheer/intakes
- *
- * Body:
- * {
- *   reference: "KF-...",
- *   action: "cancel"
- * }
- *
- * Annuleert een intakeaanvraag.
- *
- * Als het tijdslot nog in de toekomst
- * ligt en bij deze aanvraag hoort,
- * wordt het weer beschikbaar gemaakt.
- *
- * De aanvraag wordt niet verwijderd.
- */
 export async function PATCH(request) {
   try {
     const auth = await authorize(request);
@@ -214,11 +194,15 @@ export async function PATCH(request) {
     const reference = body?.reference;
     const action = body?.action;
 
-    if (
-      typeof reference !== "string" ||
-      !/^KF-(?:[0-9a-f-]{36}|[0-9]{8}-[0-9a-f]{12})$/i.test(reference) ||
-      action !== "cancel"
-    ) {
+    // Oude UUID, eerdere datumcode en
+    // nieuwe code met zes cijfers.
+    const validReference =
+      typeof reference === "string" &&
+      /^KF-(?:[0-9a-f-]{36}|[0-9]{8}-[0-9a-f]{12}|[2-9A-HJ-NP-Z]{6}|[0-9]{6})$/i.test(
+        reference
+      );
+
+    if (!validReference || action !== "cancel") {
       return respond(
         {
           error:
@@ -246,8 +230,7 @@ export async function PATCH(request) {
           };
         }
 
-        const intake =
-          intakeSnapshot.data();
+        const intake = intakeSnapshot.data();
 
         if (intake.status === "geannuleerd") {
           return {
@@ -287,14 +270,6 @@ export async function PATCH(request) {
         ) {
           const slot = slotSnapshot.data();
 
-          /**
-           * Alleen vrijgeven wanneer
-           * het tijdslot daadwerkelijk
-           * bij deze aanvraag hoort.
-           *
-           * Zo kan een andere boeking
-           * nooit worden overschreven.
-           */
           if (
             slot.status === "booked" &&
             slot.reference === reference &&
@@ -303,8 +278,7 @@ export async function PATCH(request) {
           ) {
             transaction.update(slotRef, {
               status: "available",
-              reference:
-                null,
+              reference: null,
               updatedAt: now,
             });
 
