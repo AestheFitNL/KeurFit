@@ -58,6 +58,15 @@ function formatDate(date) {
   }).format(parsed);
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function getTransporter() {
   const port = Number(process.env.SMTP_PORT || 465);
 
@@ -82,6 +91,256 @@ function getTransporter() {
   });
 }
 
+function emailLayout(content, previewText = "") {
+  return `<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>KeurFit</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6f8;font-family:Arial,Helvetica,sans-serif;color:#253044;">
+
+  <div style="display:none;font-size:1px;color:#f4f6f8;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
+    ${escapeHtml(previewText)}
+  </div>
+
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#f4f6f8;">
+    <tr>
+      <td align="center" style="padding:36px 16px;">
+
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;background-color:#ffffff;border:1px solid #e6eaf0;border-radius:12px;overflow:hidden;">
+
+          <tr>
+            <td style="background-color:#17324d;padding:30px 36px;text-align:center;">
+              <div style="font-size:29px;font-weight:700;letter-spacing:0.5px;color:#ffffff;">
+                KeurFit
+              </div>
+              <div style="font-size:12px;letter-spacing:1.6px;color:#d4e0ea;margin-top:8px;">
+                MEDISCHE KEURINGEN
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:36px 36px 30px 36px;">
+              ${content}
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:24px 36px;background-color:#f8fafc;border-top:1px solid #e6eaf0;text-align:center;">
+              <p style="font-size:14px;color:#334155;margin:0 0 10px 0;">
+                Vragen over uw aanvraag?
+              </p>
+
+              <a href="mailto:info@keurfit.nl" style="font-size:14px;color:#17324d;text-decoration:underline;">
+                info@keurfit.nl
+              </a>
+
+              <p style="font-size:12px;color:#64748b;margin:18px 0 0 0;">
+                KeurFit · Medische keuringen
+              </p>
+
+              <p style="font-size:12px;margin:8px 0 0 0;">
+                <a href="https://keurfit.nl" style="color:#64748b;text-decoration:none;">
+                  www.keurfit.nl
+                </a>
+              </p>
+            </td>
+          </tr>
+
+        </table>
+
+        <p style="font-size:11px;color:#94a3b8;text-align:center;margin:20px 0 0 0;">
+          Dit bericht is automatisch verzonden naar aanleiding van uw aanvraag.
+        </p>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>`;
+}
+
+function detailRow(label, value, last = false) {
+  return `
+    <tr>
+      <td style="padding:13px 0;vertical-align:top;color:#64748b;font-size:13px;${last ? "" : "border-bottom:1px solid #e9edf2;"}">
+        ${escapeHtml(label)}
+      </td>
+      <td align="right" style="padding:13px 0;vertical-align:top;color:#253044;font-size:14px;font-weight:600;${last ? "" : "border-bottom:1px solid #e9edf2;"}">
+        ${escapeHtml(value)}
+      </td>
+    </tr>
+  `;
+}
+
+function buildPatientEmail({
+  firstName,
+  lastName,
+  reference,
+  appointmentDate,
+  appointmentTime,
+  assessmentType,
+}) {
+  const fullName = `${firstName} ${lastName}`;
+  const formattedDate = formatDate(appointmentDate);
+  const assessmentLabel =
+    typeLabels[assessmentType] || "CBR-beoordeling";
+
+  const content = `
+    <h1 style="font-size:25px;line-height:1.3;color:#17324d;margin:0 0 20px 0;">
+      Uw aanvraag is ontvangen
+    </h1>
+
+    <p style="font-size:15px;line-height:1.8;margin:0 0 16px 0;color:#334155;">
+      Beste ${escapeHtml(firstName)},
+    </p>
+
+    <p style="font-size:15px;line-height:1.8;margin:0 0 22px 0;color:#334155;">
+      Bedankt voor uw aanvraag bij KeurFit. Wij hebben uw aanvraag voor een CBR-rijbewijskeuring goed ontvangen.
+    </p>
+
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#eef5f8;border-left:4px solid #3b7895;border-radius:4px;">
+      <tr>
+        <td style="padding:18px 20px;">
+          <p style="font-size:14px;font-weight:700;color:#17324d;margin:0 0 8px 0;">
+            Uw afspraak is nog niet definitief bevestigd
+          </p>
+          <p style="font-size:13px;line-height:1.7;color:#475569;margin:0;">
+            Wij beoordelen uw aanvraag. U ontvangt bericht wanneer uw afspraak definitief is bevestigd of als wij aanvullende informatie nodig hebben.
+          </p>
+        </td>
+      </tr>
+    </table>
+
+    <h2 style="font-size:17px;color:#17324d;margin:30px 0 14px 0;">
+      Gegevens van uw aanvraag
+    </h2>
+
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+      ${detailRow("Aanvraagnummer", reference)}
+      ${detailRow("Naam", fullName)}
+      ${detailRow("Gewenste datum", formattedDate)}
+      ${detailRow("Gewenst tijdstip", `${appointmentTime} uur`)}
+      ${detailRow("Beoordeling", assessmentLabel, true)}
+    </table>
+
+    <p style="font-size:14px;line-height:1.8;color:#475569;margin:26px 0 0 0;">
+      Bewaar uw aanvraagnummer voor eventuele vragen over uw aanvraag.
+    </p>
+
+    <p style="font-size:14px;line-height:1.8;color:#334155;margin:28px 0 0 0;">
+      Met vriendelijke groet,<br>
+      <strong>Team KeurFit</strong>
+    </p>
+  `;
+
+  const html = emailLayout(
+    content,
+    `Uw KeurFit-aanvraag ${reference} is ontvangen. Uw afspraak is nog niet definitief bevestigd.`
+  );
+
+  const text = [
+    `Beste ${firstName},`,
+    "",
+    "Bedankt voor uw aanvraag bij KeurFit.",
+    "",
+    "Wij hebben uw aanvraag voor een CBR-rijbewijskeuring goed ontvangen.",
+    "",
+    "GEGEVENS VAN UW AANVRAAG",
+    "",
+    `Aanvraagnummer: ${reference}`,
+    `Naam: ${fullName}`,
+    `Gewenste datum: ${formattedDate}`,
+    `Gewenst tijdstip: ${appointmentTime} uur`,
+    `Type beoordeling: ${assessmentLabel}`,
+    "",
+    "BELANGRIJK",
+    "",
+    "Uw aanvraag is ontvangen, maar uw afspraak is nog niet definitief bevestigd.",
+    "",
+    "Wij beoordelen uw aanvraag en nemen contact met u op als aanvullende informatie nodig is.",
+    "",
+    "Bewaar uw aanvraagnummer voor eventuele vragen.",
+    "",
+    "Heeft u vragen? Neem dan contact op via info@keurfit.nl.",
+    "",
+    "Met vriendelijke groet,",
+    "",
+    "Team KeurFit",
+    "www.keurfit.nl",
+    "",
+    "Dit is een automatisch verzonden bericht.",
+  ].join("\n");
+
+  return { html, text };
+}
+
+function buildAdminEmail({
+  reference,
+  firstName,
+  lastName,
+  email,
+  phone,
+  appointmentDate,
+  appointmentTime,
+}) {
+  const fullName = `${firstName} ${lastName}`;
+
+  const content = `
+    <h1 style="font-size:23px;color:#17324d;margin:0 0 18px 0;">
+      Nieuwe intakeaanvraag
+    </h1>
+
+    <p style="font-size:15px;line-height:1.7;color:#334155;">
+      Er is een nieuwe aanvraag ontvangen via keurfit.nl.
+    </p>
+
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+      ${detailRow("Aanvraagnummer", reference)}
+      ${detailRow("Naam", fullName)}
+      ${detailRow("E-mailadres", email)}
+      ${detailRow("Telefoonnummer", phone)}
+      ${detailRow("Gewenste datum", formatDate(appointmentDate))}
+      ${detailRow("Gewenste tijd", `${appointmentTime} uur`, true)}
+    </table>
+
+    <p style="font-size:14px;line-height:1.8;color:#475569;margin:24px 0 0 0;">
+      De afspraak is nog niet definitief bevestigd.
+    </p>
+
+    <p style="font-size:14px;line-height:1.8;color:#475569;margin:12px 0 0 0;">
+      De volledige aanvraag is beschikbaar in de beveiligde beheeromgeving.
+    </p>
+  `;
+
+  const html = emailLayout(
+    content,
+    `Nieuwe intakeaanvraag bij KeurFit: ${reference}`
+  );
+
+  const text = [
+    "Er is een nieuwe aanvraag ontvangen.",
+    "",
+    `Aanvraagnummer: ${reference}`,
+    `Naam: ${fullName}`,
+    `E-mail: ${email}`,
+    `Telefoon: ${phone}`,
+    `Gewenste datum: ${appointmentDate}`,
+    `Gewenst tijdstip: ${appointmentTime}`,
+    "",
+    "De afspraak is nog niet definitief bevestigd.",
+    "",
+    "De volledige aanvraag staat in de beveiligde beheeromgeving.",
+  ].join("\n");
+
+  return { html, text };
+}
+
 async function createBooking(db, details) {
   const {
     firstName,
@@ -99,7 +358,6 @@ async function createBooking(db, details) {
     .collection("bookingSlots")
     .doc(slotId(appointmentDate, appointmentTime));
 
-  // Probeer bij een dubbele code automatisch opnieuw.
   for (let attempt = 0; attempt < 10; attempt++) {
     const reference = makeReference();
 
@@ -109,7 +367,6 @@ async function createBooking(db, details) {
 
     try {
       await db.runTransaction(async (transaction) => {
-        // Alle documenten eerst lezen.
         const slot = await transaction.get(slotRef);
         const existingIntake =
           await transaction.get(intakeRef);
@@ -314,8 +571,6 @@ export async function POST(request) {
 
     const { reference, intakeRef } = booking;
 
-    // De boeking is opgeslagen. Mailfouten
-    // mogen de boeking niet terugdraaien.
     let transporter = null;
 
     try {
@@ -333,45 +588,27 @@ export async function POST(request) {
         address: process.env.SMTP_USER,
       };
 
-      // Bevestigingsmail aan patiënt.
+      const replyTo = "info@keurfit.nl";
+
+      // Bevestigingsmail naar patiënt.
       try {
+        const patientEmail = buildPatientEmail({
+          firstName,
+          lastName,
+          reference,
+          appointmentDate,
+          appointmentTime,
+          assessmentType,
+        });
+
         await transporter.sendMail({
           from: sender,
           to: email,
+          replyTo,
           subject:
-            `KeurFit - Aanvraag ontvangen (${reference})`,
-          text: [
-            `Beste ${firstName},`,
-            "",
-            "Bedankt voor uw aanvraag bij KeurFit.",
-            "",
-            "Wij hebben uw aanvraag voor een CBR-rijbewijskeuring goed ontvangen.",
-            "",
-            "GEGEVENS VAN UW AANVRAAG",
-            "",
-            `Aanvraagnummer: ${reference}`,
-            `Naam: ${firstName} ${lastName}`,
-            `Datum: ${formatDate(appointmentDate)}`,
-            `Tijdstip: ${appointmentTime} uur`,
-            `Type beoordeling: ${typeLabels[assessmentType]}`,
-            "",
-            "BELANGRIJK",
-            "",
-            "Uw aanvraag is ontvangen, maar uw afspraak is nog niet definitief bevestigd.",
-            "",
-            "Wij beoordelen uw aanvraag en nemen contact met u op als aanvullende informatie nodig is.",
-            "",
-            "Bewaar uw aanvraagnummer voor eventuele vragen.",
-            "",
-            "Heeft u vragen? Mail dan naar info@keurfit.nl.",
-            "",
-            "Met vriendelijke groet,",
-            "",
-            "Team KeurFit",
-            "www.keurfit.nl",
-            "",
-            "Dit is een automatisch verzonden bericht.",
-          ].join("\n"),
+            `KeurFit | Uw keuringsaanvraag ${reference}`,
+          text: patientEmail.text,
+          html: patientEmail.html,
         });
 
         await intakeRef.update({
@@ -389,7 +626,7 @@ export async function POST(request) {
         );
       }
 
-      // Interne melding aan KeurFit.
+      // Interne melding naar KeurFit.
       try {
         if (!process.env.INTAKE_NOTIFICATION_EMAIL) {
           throw new Error(
@@ -397,25 +634,24 @@ export async function POST(request) {
           );
         }
 
+        const adminEmail = buildAdminEmail({
+          reference,
+          firstName,
+          lastName,
+          email,
+          phone,
+          appointmentDate,
+          appointmentTime,
+        });
+
         await transporter.sendMail({
           from: sender,
           to: process.env.INTAKE_NOTIFICATION_EMAIL,
+          replyTo,
           subject:
-            `Nieuwe intakeaanvraag KeurFit - ${reference}`,
-          text: [
-            "Er is een nieuwe aanvraag ontvangen.",
-            "",
-            `Aanvraagnummer: ${reference}`,
-            `Naam: ${firstName} ${lastName}`,
-            `E-mail: ${email}`,
-            `Telefoon: ${phone}`,
-            `Gewenste datum: ${appointmentDate}`,
-            `Gewenst tijdstip: ${appointmentTime}`,
-            "",
-            "De afspraak is nog niet definitief bevestigd.",
-            "",
-            "De volledige aanvraag staat in de beveiligde beheeromgeving.",
-          ].join("\n"),
+            `KeurFit | Nieuwe aanvraag ${reference}`,
+          text: adminEmail.text,
+          html: adminEmail.html,
         });
 
         await intakeRef.update({
