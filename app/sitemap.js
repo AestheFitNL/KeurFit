@@ -9,22 +9,28 @@ export default function sitemap() {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/rijbewijskeuring-nijmegen`,
+      url: `${baseUrl}/privacy`,
       lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.95,
+      changeFrequency: "yearly",
+      priority: 0.3,
     },
     {
-      url: `${baseUrl}/75-plus-keuring`,
+      url: `${baseUrl}/algemene-voorwaarden`,
       lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
+      changeFrequency: "yearly",
+      priority: 0.3,
     },
     {
-      url: `${baseUrl}/cbr-keuring`,
+      url: `${baseUrl}/klachtenregeling`,
       lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/cookies`,
+      lastModified: new Date(),
+      changeFrequency: "yearly",
+      priority: 0.3,
     },
   ];
 }
