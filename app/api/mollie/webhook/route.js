@@ -276,6 +276,12 @@ async function sendConfirmationEmail(
     "",
     "Houd een geldig identiteitsbewijs bij de hand.",
     "",
+    "KEURFIT EN AESTHEFIT",
+    "",
+    "KeurFit is onderdeel van AestheFit.",
+    "Daarom kan bij je betaling via Mollie en bij je online afspraak via Zoom de naam AestheFit worden weergegeven.",
+    "Dit hoort bij je afspraak met KeurFit.",
+    "",
     "Met vriendelijke groet,",
     "KeurFit",
     "info@keurfit.nl",
@@ -413,6 +419,34 @@ async function sendConfirmationEmail(
               border-top:1px solid #e1e9e3;
               margin:28px 0;
             ">
+
+            <div style="
+              margin:24px 0;
+              padding:18px 20px;
+              background:#f1f5f1;
+              border-radius:10px;
+            ">
+              <p style="
+                font-size:14px;
+                font-weight:bold;
+                color:#183a30;
+                margin:0 0 8px;
+              ">
+                KeurFit is onderdeel van AestheFit
+              </p>
+
+              <p style="
+                font-size:13px;
+                line-height:1.7;
+                color:#53665c;
+                margin:0;
+              ">
+                Daarom kan bij je betaling via Mollie en bij je
+                online afspraak via Zoom de naam AestheFit
+                worden weergegeven. Dit hoort bij je afspraak
+                met KeurFit.
+              </p>
+            </div>
 
             <h2 style="
               font-size:18px;
