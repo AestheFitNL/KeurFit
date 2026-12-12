@@ -216,7 +216,7 @@ export async function PATCH(request) {
 
     if (
       typeof reference !== "string" ||
-      !/^KF-[0-9a-f-]{36}$/i.test(reference) ||
+      !/^KF-(?:[0-9a-f-]{36}|[0-9]{8}-[0-9a-f]{12})$/i.test(reference) ||
       action !== "cancel"
     ) {
       return respond(
