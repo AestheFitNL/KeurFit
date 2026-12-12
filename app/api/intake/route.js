@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-import { randomBytes } from "node:crypto";
+import { randomInt } from "node:crypto";
 import nodemailer from "nodemailer";
 
 import { getAdminDb } from "../../../lib/firebase-admin";
@@ -24,34 +24,26 @@ const allowedTypes = new Set([
   "anders",
 ]);
 
-const clean = (value, max) =>
-  typeof value === "string"
-    ? value.trim().slice(0, max)
-    : "";
-
-const reply = (data, status = 200) =>
-  NextResponse.json(data, {
-    status,
-    headers,
-  });
-
 const typeLabels = {
   algemeen: "Algemene medische beoordeling",
   medicatie: "Beoordeling medicijngebruik",
   anders: "Andere CBR-beoordeling",
 };
 
+const clean = (value, max) =>
+  typeof value === "string"
+    ? value.trim().slice(0, max)
+    : "";
+
+function reply(data, status = 200) {
+  return NextResponse.json(data, {
+    status,
+    headers,
+  });
+}
+
 function makeReference() {
-  const date = new Date()
-    .toISOString()
-    .slice(0, 10)
-    .replaceAll("-", "");
-
-  const random = randomBytes(6)
-    .toString("hex")
-    .toUpperCase();
-
-  return `KF-${date}-${random}`;
+  return `KF-${randomInt(100000, 1000000)}`;
 }
 
 function formatDate(date) {
@@ -67,9 +59,7 @@ function formatDate(date) {
 }
 
 function getTransporter() {
-  const port = Number(
-    process.env.SMTP_PORT || 465
-  );
+  const port = Number(process.env.SMTP_PORT || 465);
 
   if (
     !process.env.SMTP_HOST ||
@@ -92,14 +82,115 @@ function getTransporter() {
   });
 }
 
+async function createBooking(db, details) {
+  const {
+    firstName,
+    lastName,
+    dateOfBirth,
+    email,
+    phone,
+    assessmentType,
+    zorgdomeinCodes,
+    appointmentDate,
+    appointmentTime,
+  } = details;
+
+  const slotRef = db
+    .collection("bookingSlots")
+    .doc(slotId(appointmentDate, appointmentTime));
+
+  // Probeer bij een dubbele code automatisch opnieuw.
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const reference = makeReference();
+
+    const intakeRef = db
+      .collection("intakeRequests")
+      .doc(reference);
+
+    try {
+      await db.runTransaction(async (transaction) => {
+        // Alle documenten eerst lezen.
+        const slot = await transaction.get(slotRef);
+        const existingIntake =
+          await transaction.get(intakeRef);
+
+        if (existingIntake.exists) {
+          const error = new Error(
+            "Aanvraagnummer bestaat al."
+          );
+          error.code = "reference-exists";
+          throw error;
+        }
+
+        if (
+          !slot.exists ||
+          slot.data().status !== "available" ||
+          slot.data().date !== appointmentDate ||
+          slot.data().time !== appointmentTime ||
+          !isFutureSlot(
+            appointmentDate,
+            appointmentTime
+          )
+        ) {
+          const error = new Error(
+            "Tijdslot is niet meer beschikbaar."
+          );
+          error.code = "slot-unavailable";
+          throw error;
+        }
+
+        const now = new Date().toISOString();
+
+        transaction.update(slotRef, {
+          status: "booked",
+          reference,
+          updatedAt: now,
+        });
+
+        transaction.create(intakeRef, {
+          reference,
+          firstName,
+          lastName,
+          dateOfBirth,
+          email,
+          phone,
+          assessmentType,
+          zorgdomeinCodes,
+          appointmentDate,
+          appointmentTime,
+          accepted: true,
+          status: "nieuw",
+          createdAt: now,
+          notificationSent: false,
+          patientEmailSent: false,
+        });
+      });
+
+      return {
+        reference,
+        intakeRef,
+      };
+    } catch (error) {
+      if (error.code === "reference-exists") {
+        continue;
+      }
+
+      throw error;
+    }
+  }
+
+  const error = new Error(
+    "Kon geen uniek aanvraagnummer maken."
+  );
+  error.code = "reference-generation-failed";
+  throw error;
+}
+
 export async function POST(request) {
-  if (
-    process.env.INTAKE_ENABLED !== "true"
-  ) {
+  if (process.env.INTAKE_ENABLED !== "true") {
     return reply(
       {
-        error:
-          "De intake is nog niet geopend.",
+        error: "De intake is nog niet geopend.",
       },
       503
     );
@@ -109,15 +200,10 @@ export async function POST(request) {
     const contentType =
       request.headers.get("content-type") || "";
 
-    if (
-      !contentType.includes(
-        "application/json"
-      )
-    ) {
+    if (!contentType.includes("application/json")) {
       return reply(
         {
-          error:
-            "Ongeldig aanvraagformaat.",
+          error: "Ongeldig aanvraagformaat.",
         },
         415
       );
@@ -128,8 +214,7 @@ export async function POST(request) {
     if (raw.length > 12000) {
       return reply(
         {
-          error:
-            "De aanvraag is te groot.",
+          error: "De aanvraag is te groot.",
         },
         413
       );
@@ -142,53 +227,29 @@ export async function POST(request) {
     } catch {
       return reply(
         {
-          error:
-            "Ongeldige aanvraaggegevens.",
+          error: "Ongeldige aanvraaggegevens.",
         },
         400
       );
     }
 
-    const firstName = clean(
-      body.firstName,
-      100
-    );
-
-    const lastName = clean(
-      body.lastName,
-      100
-    );
-
-    const dateOfBirth = clean(
-      body.dateOfBirth,
-      10
-    );
-
-    const email = clean(
-      body.email,
-      254
-    ).toLowerCase();
-
-    const phone = clean(
-      body.phone,
-      40
-    );
-
+    const firstName = clean(body.firstName, 100);
+    const lastName = clean(body.lastName, 100);
+    const dateOfBirth = clean(body.dateOfBirth, 10);
+    const email = clean(body.email, 254).toLowerCase();
+    const phone = clean(body.phone, 40);
     const assessmentType = clean(
       body.assessmentType,
       30
     );
-
     const zorgdomeinCodes = clean(
       body.zorgdomeinCodes,
       1000
     );
-
     const appointmentDate = clean(
       body.appointmentDate,
       10
     );
-
     const appointmentTime = clean(
       body.appointmentTime,
       5
@@ -197,35 +258,20 @@ export async function POST(request) {
     const validBirth =
       validDate(dateOfBirth) &&
       dateOfBirth <=
-        new Date()
-          .toISOString()
-          .slice(0, 10);
+        new Date().toISOString().slice(0, 10);
 
     if (
       !firstName ||
       !lastName ||
       !validBirth ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-        email
-      ) ||
-      !/^[+0-9()\s-]{6,40}$/.test(
-        phone
-      ) ||
-      !allowedTypes.has(
-        assessmentType
-      ) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      !/^[+0-9()\s-]{6,40}$/.test(phone) ||
+      !allowedTypes.has(assessmentType) ||
       !zorgdomeinCodes ||
       body.accepted !== true ||
-      !validDate(
-        appointmentDate
-      ) ||
-      !validTime(
-        appointmentTime
-      ) ||
-      !isFutureSlot(
-        appointmentDate,
-        appointmentTime
-      )
+      !validDate(appointmentDate) ||
+      !validTime(appointmentTime) ||
+      !isFutureSlot(appointmentDate, appointmentTime)
     ) {
       return reply(
         {
@@ -238,93 +284,22 @@ export async function POST(request) {
 
     const db = getAdminDb();
 
-    const reference =
-      makeReference();
-
-    const slotRef = db
-      .collection("bookingSlots")
-      .doc(
-        slotId(
-          appointmentDate,
-          appointmentTime
-        )
-      );
-
-    const intakeRef = db
-      .collection("intakeRequests")
-      .doc(reference);
+    let booking;
 
     try {
-      await db.runTransaction(
-        async (transaction) => {
-          const slot =
-            await transaction.get(
-              slotRef
-            );
-
-          if (
-            !slot.exists ||
-            slot.data().status !==
-              "available" ||
-            slot.data().date !==
-              appointmentDate ||
-            slot.data().time !==
-              appointmentTime ||
-            !isFutureSlot(
-              appointmentDate,
-              appointmentTime
-            )
-          ) {
-            const error =
-              new Error(
-                "Tijdslot is niet meer beschikbaar."
-              );
-
-            error.code =
-              "slot-unavailable";
-
-            throw error;
-          }
-
-          const now =
-            new Date().toISOString();
-
-          transaction.update(
-            slotRef,
-            {
-              status: "booked",
-              reference,
-              updatedAt: now,
-            }
-          );
-
-          transaction.create(
-            intakeRef,
-            {
-              reference,
-              firstName,
-              lastName,
-              dateOfBirth,
-              email,
-              phone,
-              assessmentType,
-              zorgdomeinCodes,
-              appointmentDate,
-              appointmentTime,
-              accepted: true,
-              status: "nieuw",
-              createdAt: now,
-              notificationSent: false,
-              patientEmailSent: false,
-            }
-          );
-        }
-      );
+      booking = await createBooking(db, {
+        firstName,
+        lastName,
+        dateOfBirth,
+        email,
+        phone,
+        assessmentType,
+        zorgdomeinCodes,
+        appointmentDate,
+        appointmentTime,
+      });
     } catch (error) {
-      if (
-        error.code ===
-        "slot-unavailable"
-      ) {
+      if (error.code === "slot-unavailable") {
         return reply(
           {
             error:
@@ -337,17 +312,14 @@ export async function POST(request) {
       throw error;
     }
 
-    /*
-     * De aanvraag is nu opgeslagen.
-     * E-mailproblemen mogen de boeking
-     * niet ongedaan maken.
-     */
+    const { reference, intakeRef } = booking;
 
+    // De boeking is opgeslagen. Mailfouten
+    // mogen de boeking niet terugdraaien.
     let transporter = null;
 
     try {
-      transporter =
-        getTransporter();
+      transporter = getTransporter();
     } catch (error) {
       console.error(
         "SMTP setup failed:",
@@ -358,19 +330,16 @@ export async function POST(request) {
     if (transporter) {
       const sender = {
         name: "KeurFit",
-        address:
-          process.env.SMTP_USER,
+        address: process.env.SMTP_USER,
       };
 
-      /*
-       * Bevestiging naar de patiënt.
-       */
+      // Bevestigingsmail aan patiënt.
       try {
         await transporter.sendMail({
           from: sender,
           to: email,
           subject:
-            `KeurFit - Uw aanvraag is ontvangen (${reference})`,
+            `KeurFit - Aanvraag ontvangen (${reference})`,
           text: [
             `Beste ${firstName},`,
             "",
@@ -384,19 +353,17 @@ export async function POST(request) {
             `Naam: ${firstName} ${lastName}`,
             `Datum: ${formatDate(appointmentDate)}`,
             `Tijdstip: ${appointmentTime} uur`,
-            `Type beoordeling: ${
-              typeLabels[assessmentType]
-            }`,
+            `Type beoordeling: ${typeLabels[assessmentType]}`,
             "",
             "BELANGRIJK",
             "",
-            "Uw aanvraag is ontvangen, maar de afspraak is nog niet definitief bevestigd.",
+            "Uw aanvraag is ontvangen, maar uw afspraak is nog niet definitief bevestigd.",
             "",
             "Wij beoordelen uw aanvraag en nemen contact met u op als aanvullende informatie nodig is.",
             "",
             "Bewaar uw aanvraagnummer voor eventuele vragen.",
             "",
-            "Heeft u vragen? Neem dan contact op via info@keurfit.nl.",
+            "Heeft u vragen? Mail dan naar info@keurfit.nl.",
             "",
             "Met vriendelijke groet,",
             "",
@@ -422,14 +389,9 @@ export async function POST(request) {
         );
       }
 
-      /*
-       * Interne melding naar KeurFit.
-       */
+      // Interne melding aan KeurFit.
       try {
-        if (
-          !process.env
-            .INTAKE_NOTIFICATION_EMAIL
-        ) {
+        if (!process.env.INTAKE_NOTIFICATION_EMAIL) {
           throw new Error(
             "Notification email ontbreekt."
           );
@@ -437,9 +399,7 @@ export async function POST(request) {
 
         await transporter.sendMail({
           from: sender,
-          to:
-            process.env
-              .INTAKE_NOTIFICATION_EMAIL,
+          to: process.env.INTAKE_NOTIFICATION_EMAIL,
           subject:
             `Nieuwe intakeaanvraag KeurFit - ${reference}`,
           text: [
