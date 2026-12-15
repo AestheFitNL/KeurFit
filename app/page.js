@@ -140,11 +140,11 @@ export default function Home() {
         <div className="container heroGrid">
           <div className="heroCopy">
             <p className="eyebrow">
-              KEURFIT / MEDISCHE KEURINGEN
+              KEURFIT / MEDISCHE RIJBEWIJSKEURINGEN
             </p>
 
             <h1>
-              Medische keuringen.{" "}
+              Medische rijbewijskeuringen.{" "}
               <span>Goed geregeld.</span>
             </h1>
 
