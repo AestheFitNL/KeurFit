@@ -144,8 +144,8 @@ export default function Home() {
             </p>
 
             <h1>
-              Medische rijbewijskeuringen.{" "}
-              <span>Goed geregeld.</span>
+              Medische Rijbewijskeuringen{" "}
+              <span>Online geregeld</span>
             </h1>
 
                         <p className="lead">
