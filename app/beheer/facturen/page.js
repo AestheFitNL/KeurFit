@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useState,
-  useMemo,
-} from "react";
-
+import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -15,6 +10,7 @@ import {
 } from "firebase/auth";
 
 import { firebaseApp } from "../../../lib/firebase";
+import BeheerNavigatie from "../BeheerNavigatie";
 
 const COLORS = {
   primary: "#183a30",
@@ -112,25 +108,20 @@ function getDateParts(value) {
     };
   }
 
-  const parts = new Intl.DateTimeFormat(
-    "en",
-    {
-      year: "numeric",
-      month: "numeric",
-      timeZone: "Europe/Amsterdam",
-    }
-  ).formatToParts(date);
+  const parts = new Intl.DateTimeFormat("en", {
+    year: "numeric",
+    month: "numeric",
+    timeZone: "Europe/Amsterdam",
+  }).formatToParts(date);
 
   return {
     year:
-      parts.find(
-        (part) => part.type === "year"
-      )?.value || "",
+      parts.find((part) => part.type === "year")?.value ||
+      "",
 
     month:
-      parts.find(
-        (part) => part.type === "month"
-      )?.value || "",
+      parts.find((part) => part.type === "month")?.value ||
+      "",
   };
 }
 
@@ -179,8 +170,7 @@ export default function BeheerFacturen() {
 
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [authorized, setAuthorized] =
-    useState(false);
+  const [authorized, setAuthorized] = useState(false);
 
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -191,20 +181,14 @@ export default function BeheerFacturen() {
   const [month, setMonth] = useState("all");
   const [quarter, setQuarter] = useState("all");
 
-  const [previewUrl, setPreviewUrl] =
-    useState("");
-
-  const [previewTitle, setPreviewTitle] =
-    useState("");
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [previewTitle, setPreviewTitle] = useState("");
 
   // ========================================
   // BEVEILIGDE API-VERZOEKEN
   // ========================================
 
-  async function authorizedFetch(
-    user,
-    url
-  ) {
+  async function authorizedFetch(user, url) {
     if (!user) {
       router.replace("/beheer/login");
       throw new Error("Niet ingelogd.");
@@ -301,8 +285,7 @@ export default function BeheerFacturen() {
     } while (cursor);
 
     if (
-      getAuth(firebaseApp).currentUser?.uid !==
-      user.uid
+      getAuth(firebaseApp).currentUser?.uid !== user.uid
     ) {
       return;
     }
@@ -387,8 +370,7 @@ export default function BeheerFacturen() {
       setError("");
       setMessage("");
 
-      const user =
-        getAuth(firebaseApp).currentUser;
+      const user = getAuth(firebaseApp).currentUser;
 
       await loadInvoices(user);
 
@@ -415,15 +397,12 @@ export default function BeheerFacturen() {
     if (busy || !authorized) return;
 
     try {
-      setBusy(
-        isTest ? "test" : invoice.id
-      );
+      setBusy(isTest ? "test" : invoice.id);
 
       setError("");
       setMessage("");
 
-      const user =
-        getAuth(firebaseApp).currentUser;
+      const user = getAuth(firebaseApp).currentUser;
 
       const params = new URLSearchParams({
         action: isTest ? "test" : "pdf",
@@ -440,12 +419,9 @@ export default function BeheerFacturen() {
       );
 
       const contentType =
-        response.headers.get("content-type") ||
-        "";
+        response.headers.get("content-type") || "";
 
-      if (
-        !contentType.includes("application/pdf")
-      ) {
+      if (!contentType.includes("application/pdf")) {
         throw new Error(
           "Er is geen geldig PDF-bestand ontvangen."
         );
@@ -454,8 +430,7 @@ export default function BeheerFacturen() {
       const blob = await response.blob();
 
       if (
-        getAuth(firebaseApp).currentUser?.uid !==
-        user.uid
+        getAuth(firebaseApp).currentUser?.uid !== user.uid
       ) {
         throw new Error(
           "Je bent niet meer ingelogd."
@@ -473,8 +448,7 @@ export default function BeheerFacturen() {
         : `KeurFit-Factuur-${safeNumber}.pdf`;
 
       if (download) {
-        const link =
-          document.createElement("a");
+        const link = document.createElement("a");
 
         link.href = url;
         link.download = filename;
@@ -487,9 +461,7 @@ export default function BeheerFacturen() {
           URL.revokeObjectURL(url);
         }, 60000);
 
-        setMessage(
-          "De PDF-download is gestart."
-        );
+        setMessage("De PDF-download is gestart.");
       } else {
         setPreviewTitle(
           isTest
@@ -517,15 +489,11 @@ export default function BeheerFacturen() {
     const years = new Set();
 
     years.add(
-      getDateParts(
-        new Date().toISOString()
-      ).year
+      getDateParts(new Date().toISOString()).year
     );
 
     invoices.forEach((invoice) => {
-      const parts = getDateParts(
-        invoice.invoiceDate
-      );
+      const parts = getDateParts(invoice.invoiceDate);
 
       if (parts.year) {
         years.add(parts.year);
@@ -542,14 +510,10 @@ export default function BeheerFacturen() {
   // ========================================
 
   const filteredInvoices = useMemo(() => {
-    const term = search
-      .trim()
-      .toLowerCase();
+    const term = search.trim().toLowerCase();
 
     return invoices.filter((invoice) => {
-      const date = getDateParts(
-        invoice.invoiceDate
-      );
+      const date = getDateParts(invoice.invoiceDate);
 
       if (
         year !== "all" &&
@@ -570,9 +534,7 @@ export default function BeheerFacturen() {
           Number(date.month) / 3
         );
 
-        if (
-          invoiceQuarter !== Number(quarter)
-        ) {
+        if (invoiceQuarter !== Number(quarter)) {
           return false;
         }
       }
@@ -663,17 +625,11 @@ export default function BeheerFacturen() {
         text = "'" + text;
       }
 
-      return (
-        '"' +
-        text.replace(/"/g, '""') +
-        '"'
-      );
+      return '"' + text.replace(/"/g, '""') + '"';
     }
 
     function decimal(cents) {
-      return (
-        Number(cents || 0) / 100
-      )
+      return (Number(cents || 0) / 100)
         .toFixed(2)
         .replace(".", ",");
     }
@@ -691,28 +647,24 @@ export default function BeheerFacturen() {
       "Betaalstatus",
     ];
 
-    const rows = filteredInvoices.map(
-      (invoice) => [
-        invoice.invoiceNumber,
-        formatDate(invoice.invoiceDate),
-        formatDate(invoice.paidAt),
-        invoice.customerName,
-        invoice.reference,
-        decimal(invoice.subtotalCents),
-        invoice.vatRate,
-        decimal(invoice.vatCents),
-        decimal(invoice.totalCents),
-        invoice.paymentStatus,
-      ]
-    );
+    const rows = filteredInvoices.map((invoice) => [
+      invoice.invoiceNumber,
+      formatDate(invoice.invoiceDate),
+      formatDate(invoice.paidAt),
+      invoice.customerName,
+      invoice.reference,
+      decimal(invoice.subtotalCents),
+      invoice.vatRate,
+      decimal(invoice.vatCents),
+      decimal(invoice.totalCents),
+      invoice.paymentStatus,
+    ]);
 
     const csv = [
       columns,
       ...rows,
     ]
-      .map((row) =>
-        row.map(csvCell).join(";")
-      )
+      .map((row) => row.map(csvCell).join(";"))
       .join("\r\n");
 
     const blob = new Blob(
@@ -724,8 +676,7 @@ export default function BeheerFacturen() {
 
     const url = URL.createObjectURL(blob);
 
-    const link =
-      document.createElement("a");
+    const link = document.createElement("a");
 
     link.href = url;
     link.download =
@@ -740,9 +691,7 @@ export default function BeheerFacturen() {
     }, 60000);
 
     setError("");
-    setMessage(
-      "De CSV-export is gestart."
-    );
+    setMessage("De CSV-export is gestart.");
   }
 
   // ========================================
@@ -773,7 +722,7 @@ export default function BeheerFacturen() {
             alignItems: "center",
             flexWrap: "wrap",
             gap: 20,
-            marginBottom: 30,
+            marginBottom: 24,
           }}
         >
           <div>
@@ -808,49 +757,33 @@ export default function BeheerFacturen() {
             </p>
           </div>
 
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 10,
-            }}
+          <button
+            type="button"
+            style={secondaryButton}
+            onClick={logout}
           >
-            <button
-              type="button"
-              style={secondaryButton}
-              onClick={() =>
-                router.push("/beheer/intakes")
-              }
-            >
-              Intakeaanvragen
-            </button>
-
-            <button
-              type="button"
-              style={secondaryButton}
-              onClick={() =>
-                router.push("/beheer/agenda")
-              }
-            >
-              Agenda
-            </button>
-
-            <button
-              type="button"
-              style={buttonStyle}
-              onClick={logout}
-            >
-              Uitloggen
-            </button>
-          </div>
+            Uitloggen
+          </button>
         </header>
+
+        {/* GEDEELDE BEHEERNAVIGATIE */}
+
+        <BeheerNavigatie
+          beforeNavigate={() => !busy}
+        />
 
         {/* MELDINGEN */}
 
         {loading && (
-          <p role="status">
+          <div
+            role="status"
+            style={{
+              ...cardStyle,
+              marginBottom: 20,
+            }}
+          >
             Facturen laden...
-          </p>
+          </div>
         )}
 
         {error && (
@@ -858,7 +791,7 @@ export default function BeheerFacturen() {
             role="alert"
             style={{
               padding: 16,
-              borderRadius: 10,
+              borderRadius: 12,
               background: "#fff0f0",
               color: COLORS.error,
               marginBottom: 20,
@@ -873,7 +806,7 @@ export default function BeheerFacturen() {
             role="status"
             style={{
               padding: 16,
-              borderRadius: 10,
+              borderRadius: 12,
               background: "#e5f0e8",
               color: COLORS.success,
               marginBottom: 20,
@@ -897,71 +830,70 @@ export default function BeheerFacturen() {
               }}
             >
               <SummaryCard
-                label="Gefactureerd incl. btw"
+                label="Totale omzet"
                 value={money(totals.total)}
-                detail="Geselecteerde facturen"
+                detail="Inclusief btw"
               />
 
               <SummaryCard
-                label="Gefactureerd excl. btw"
+                label="Omzet exclusief btw"
                 value={money(totals.subtotal)}
-                detail="Exclusief omzetbelasting"
+                detail="Binnen geselecteerde periode"
               />
 
               <SummaryCard
-                label="Gefactureerde btw"
+                label="Btw"
                 value={money(totals.vat)}
-                detail="Btw op geselecteerde facturen"
+                detail="Btw over geselecteerde facturen"
               />
 
               <SummaryCard
                 label="Aantal facturen"
                 value={filteredInvoices.length}
-                detail="Binnen de huidige selectie"
+                detail={`${invoices.length} facturen in totaal`}
               />
             </div>
 
-            {/* TESTFACTUUR */}
+            {/* TESTFACTUREN */}
 
             <section
               style={{
                 ...cardStyle,
                 marginBottom: 24,
-                background: "#edf3ee",
+                background: "#f0f5f0",
               }}
             >
               <div
                 style={{
                   display: "flex",
+                  justifyContent: "space-between",
                   alignItems: "center",
-                  justifyContent:
-                    "space-between",
-                  gap: 20,
                   flexWrap: "wrap",
+                  gap: 20,
                 }}
               >
                 <div>
                   <h2
                     style={{
-                      fontSize: 20,
                       margin: "0 0 8px",
+                      fontSize: 20,
                     }}
                   >
-                    Facturatie testen
+                    Testfactuur
                   </h2>
 
                   <p
                     style={{
                       color: COLORS.secondary,
                       fontSize: 14,
-                      lineHeight: 1.7,
                       margin: 0,
+                      lineHeight: 1.7,
                     }}
                   >
-                    Genereer een voorbeeldfactuur
-                    zonder betaling. Deze wordt
-                    niet opgenomen in je officiële
-                    administratie.
+                    Bekijk of download een voorbeeldfactuur.
+                    Er wordt geen betaling uitgevoerd en
+                    de testfactuur wordt niet opgeslagen
+                    in de financiële administratie.
                   </p>
                 </div>
 
@@ -975,20 +907,26 @@ export default function BeheerFacturen() {
                   <button
                     type="button"
                     disabled={!!busy}
-                    style={buttonStyle}
+                    style={{
+                      ...secondaryButton,
+                      border: `1px solid ${COLORS.border}`,
+                      opacity: busy ? 0.6 : 1,
+                    }}
                     onClick={() =>
                       openPdf(null, false, true)
                     }
                   >
-                    Testfactuur bekijken
+                    {busy === "test"
+                      ? "Bezig..."
+                      : "Testfactuur bekijken"}
                   </button>
 
                   <button
                     type="button"
                     disabled={!!busy}
                     style={{
-                      ...secondaryButton,
-                      background: COLORS.white,
+                      ...buttonStyle,
+                      opacity: busy ? 0.6 : 1,
                     }}
                     onClick={() =>
                       openPdf(null, true, true)
@@ -1008,69 +946,95 @@ export default function BeheerFacturen() {
                 marginBottom: 24,
               }}
             >
-              <h2
+              <div
                 style={{
-                  fontSize: 20,
-                  marginTop: 0,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 16,
+                  marginBottom: 20,
                 }}
               >
-                Factuuroverzicht
-              </h2>
+                <div>
+                  <h2
+                    style={{
+                      margin: "0 0 6px",
+                      fontSize: 21,
+                    }}
+                  >
+                    Facturen filteren
+                  </h2>
+
+                  <p
+                    style={{
+                      color: COLORS.secondary,
+                      fontSize: 13,
+                      margin: 0,
+                    }}
+                  >
+                    Selecteer een periode of zoek een
+                    specifieke factuur.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  style={secondaryButton}
+                  onClick={resetFilters}
+                >
+                  Filters wissen
+                </button>
+              </div>
 
               <div
                 style={{
                   display: "grid",
                   gridTemplateColumns:
-                    "repeat(auto-fit, minmax(160px, 1fr))",
-                  gap: 14,
+                    "repeat(auto-fit, minmax(170px, 1fr))",
+                  gap: 16,
                 }}
               >
-                <div>
-                  <label
-                    htmlFor="invoice-search"
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 700,
-                    }}
-                  >
-                    Zoeken
-                  </label>
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: 13,
+                    fontWeight: 600,
+                  }}
+                >
+                  Zoeken
 
                   <input
-                    id="invoice-search"
                     type="search"
                     value={search}
-                    placeholder="Naam of factuurnummer"
+                    placeholder="Naam, e-mail of nummer"
                     onChange={(event) =>
                       setSearch(event.target.value)
                     }
                     style={{
                       ...inputStyle,
-                      marginTop: 7,
+                      marginTop: 8,
                     }}
                   />
-                </div>
+                </label>
 
-                <div>
-                  <label
-                    htmlFor="invoice-year"
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 700,
-                    }}
-                  >
-                    Jaar
-                  </label>
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: 13,
+                    fontWeight: 600,
+                  }}
+                >
+                  Jaar
 
                   <select
-                    id="invoice-year"
                     value={year}
                     onChange={(event) =>
                       setYear(event.target.value)
                     }
                     style={{
                       ...inputStyle,
-                      marginTop: 7,
+                      marginTop: 8,
                     }}
                   >
                     <option value="all">
@@ -1086,21 +1050,18 @@ export default function BeheerFacturen() {
                       </option>
                     ))}
                   </select>
-                </div>
+                </label>
 
-                <div>
-                  <label
-                    htmlFor="invoice-month"
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 700,
-                    }}
-                  >
-                    Maand
-                  </label>
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: 13,
+                    fontWeight: 600,
+                  }}
+                >
+                  Maand
 
                   <select
-                    id="invoice-month"
                     value={month}
                     onChange={(event) => {
                       setMonth(event.target.value);
@@ -1108,37 +1069,34 @@ export default function BeheerFacturen() {
                     }}
                     style={{
                       ...inputStyle,
-                      marginTop: 7,
+                      marginTop: 8,
                     }}
                   >
                     <option value="all">
                       Alle maanden
                     </option>
 
-                    {months.map((name, index) => (
+                    {months.map((item, index) => (
                       <option
-                        key={name}
+                        key={item}
                         value={String(index + 1)}
                       >
-                        {name}
+                        {item}
                       </option>
                     ))}
                   </select>
-                </div>
+                </label>
 
-                <div>
-                  <label
-                    htmlFor="invoice-quarter"
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 700,
-                    }}
-                  >
-                    Kwartaal
-                  </label>
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: 13,
+                    fontWeight: 600,
+                  }}
+                >
+                  Kwartaal
 
                   <select
-                    id="invoice-quarter"
                     value={quarter}
                     onChange={(event) => {
                       setQuarter(event.target.value);
@@ -1146,7 +1104,7 @@ export default function BeheerFacturen() {
                     }}
                     style={{
                       ...inputStyle,
-                      marginTop: 7,
+                      marginTop: 8,
                     }}
                   >
                     <option value="all">
@@ -1154,129 +1112,158 @@ export default function BeheerFacturen() {
                     </option>
 
                     <option value="1">
-                      Q1 - jan t/m mrt
+                      Q1 - januari t/m maart
                     </option>
 
                     <option value="2">
-                      Q2 - apr t/m jun
+                      Q2 - april t/m juni
                     </option>
 
                     <option value="3">
-                      Q3 - jul t/m sep
+                      Q3 - juli t/m september
                     </option>
 
                     <option value="4">
-                      Q4 - okt t/m dec
+                      Q4 - oktober t/m december
                     </option>
                   </select>
-                </div>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: 10,
-                  marginTop: 20,
-                }}
-              >
-                <button
-                  type="button"
-                  style={secondaryButton}
-                  onClick={resetFilters}
-                >
-                  Filters wissen
-                </button>
-
-                <button
-                  type="button"
-                  disabled={!!busy}
-                  style={secondaryButton}
-                  onClick={refresh}
-                >
-                  {busy === "refresh"
-                    ? "Vernieuwen..."
-                    : "Vernieuwen"}
-                </button>
-
-                <button
-                  type="button"
-                  disabled={
-                    !!busy ||
-                    !filteredInvoices.length
-                  }
-                  style={{
-                    ...buttonStyle,
-                    opacity:
-                      filteredInvoices.length
-                        ? 1
-                        : 0.5,
-                  }}
-                  onClick={exportCsv}
-                >
-                  CSV exporteren
-                </button>
+                </label>
               </div>
             </section>
 
-            {/* FACTURENLIJST */}
+            {/* FACTURENOVERZICHT */}
 
             <section style={cardStyle}>
-              <p
+              <div
                 style={{
-                  fontSize: 14,
-                  color: COLORS.secondary,
-                  marginTop: 0,
-                  marginBottom: 20,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 16,
+                  marginBottom: 24,
                 }}
               >
-                {filteredInvoices.length} van{" "}
-                {invoices.length} facturen
-                weergegeven.
-              </p>
+                <div>
+                  <h2
+                    style={{
+                      margin: "0 0 6px",
+                      fontSize: 22,
+                    }}
+                  >
+                    Facturenoverzicht
+                  </h2>
+
+                  <p
+                    style={{
+                      color: COLORS.secondary,
+                      fontSize: 13,
+                      margin: 0,
+                    }}
+                  >
+                    {filteredInvoices.length} van{" "}
+                    {invoices.length} facturen
+                  </p>
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    gap: 10,
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <button
+                    type="button"
+                    disabled={!!busy}
+                    onClick={refresh}
+                    style={{
+                      ...secondaryButton,
+                      opacity: busy ? 0.6 : 1,
+                    }}
+                  >
+                    {busy === "refresh"
+                      ? "Vernieuwen..."
+                      : "Vernieuwen"}
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={
+                      !!busy ||
+                      filteredInvoices.length === 0
+                    }
+                    onClick={exportCsv}
+                    style={{
+                      ...buttonStyle,
+                      opacity:
+                        busy ||
+                        filteredInvoices.length === 0
+                          ? 0.6
+                          : 1,
+                    }}
+                  >
+                    CSV exporteren
+                  </button>
+                </div>
+              </div>
 
               {filteredInvoices.length === 0 ? (
                 <div
                   style={{
-                    textAlign: "center",
-                    padding: "45px 20px",
+                    padding: "44px 20px",
                     background: COLORS.background,
-                    borderRadius: 12,
+                    border: `1px dashed ${COLORS.border}`,
+                    borderRadius: 14,
+                    textAlign: "center",
                   }}
                 >
-                  <h3>
-                    Geen facturen gevonden
+                  <h3
+                    style={{
+                      margin: "0 0 10px",
+                      fontSize: 19,
+                      color: COLORS.primary,
+                    }}
+                  >
+                    {invoices.length === 0
+                      ? "Nog geen facturen"
+                      : "Geen facturen gevonden"}
                   </h3>
 
                   <p
                     style={{
                       color: COLORS.secondary,
+                      fontSize: 14,
                       lineHeight: 1.7,
+                      margin: 0,
                     }}
                   >
                     {invoices.length === 0
-                      ? "Er zijn nog geen officiële facturen aangemaakt."
-                      : "Pas je zoekopdracht of filters aan."}
+                      ? "Opgeslagen facturen verschijnen hier zodra de automatische facturatie is gekoppeld en een factuur is aangemaakt."
+                      : "Pas de zoekopdracht of geselecteerde periode aan."}
                   </p>
                 </div>
               ) : (
                 <div
                   style={{
                     overflowX: "auto",
+                    border: `1px solid ${COLORS.border}`,
+                    borderRadius: 12,
                   }}
                 >
                   <table
                     style={{
                       width: "100%",
+                      minWidth: 1000,
                       borderCollapse: "collapse",
-                      minWidth: 850,
-                      fontSize: 14,
+                      fontSize: 13,
                     }}
                   >
                     <thead>
                       <tr
                         style={{
                           background: COLORS.light,
+                          color: COLORS.primary,
                           textAlign: "left",
                         }}
                       >
@@ -1286,190 +1273,161 @@ export default function BeheerFacturen() {
                           "Cliënt",
                           "Excl. btw",
                           "Btw",
-                          "Totaal",
+                          "Incl. btw",
                           "Status",
                           "Acties",
-                        ].map((label) => (
+                        ].map((heading) => (
                           <th
-                            key={label}
+                            key={heading}
+                            scope="col"
                             style={{
                               padding: 14,
-                              fontSize: 12,
-                              color: COLORS.secondary,
+                              fontWeight: 700,
+                              whiteSpace: "nowrap",
                             }}
                           >
-                            {label}
+                            {heading}
                           </th>
                         ))}
                       </tr>
                     </thead>
 
                     <tbody>
-                      {filteredInvoices.map(
-                        (invoice) => (
-                          <tr
-                            key={invoice.id}
+                      {filteredInvoices.map((invoice) => (
+                        <tr
+                          key={invoice.id}
+                          style={{
+                            borderBottom:
+                              `1px solid ${COLORS.border}`,
+                          }}
+                        >
+                          <td
                             style={{
-                              borderBottom:
-                                `1px solid ${COLORS.border}`,
+                              padding: 14,
+                              fontWeight: 700,
+                              whiteSpace: "nowrap",
                             }}
                           >
-                            <td
+                            {invoice.invoiceNumber}
+                          </td>
+
+                          <td
+                            style={{
+                              padding: 14,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {formatDate(invoice.invoiceDate)}
+                          </td>
+
+                          <td style={{ padding: 14 }}>
+                            <strong>
+                              {invoice.customerName}
+                            </strong>
+
+                            <div
                               style={{
-                                padding: 14,
+                                fontSize: 12,
+                                color: COLORS.secondary,
+                                marginTop: 4,
+                              }}
+                            >
+                              {invoice.reference}
+                            </div>
+                          </td>
+
+                          <td
+                            style={{
+                              padding: 14,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {money(invoice.subtotalCents)}
+                          </td>
+
+                          <td
+                            style={{
+                              padding: 14,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {money(invoice.vatCents)}
+                          </td>
+
+                          <td
+                            style={{
+                              padding: 14,
+                              fontWeight: 700,
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {money(invoice.totalCents)}
+                          </td>
+
+                          <td style={{ padding: 14 }}>
+                            <span
+                              style={{
+                                display: "inline-block",
+                                padding: "6px 10px",
+                                borderRadius: 20,
+                                fontSize: 12,
                                 fontWeight: 700,
-                                whiteSpace: "nowrap",
+                                background: COLORS.light,
+                                color:
+                                  invoice.paymentStatus ===
+                                  "paid"
+                                    ? COLORS.success
+                                    : COLORS.secondary,
                               }}
                             >
-                              {invoice.invoiceNumber}
-                            </td>
+                              {invoice.paymentStatus ===
+                              "paid"
+                                ? "Voldaan"
+                                : invoice.paymentStatus ||
+                                  "Onbekend"}
+                            </span>
+                          </td>
 
-                            <td
+                          <td style={{ padding: 14 }}>
+                            <div
                               style={{
-                                padding: 14,
-                                whiteSpace: "nowrap",
+                                display: "flex",
+                                gap: 8,
                               }}
                             >
-                              {formatDate(
-                                invoice.invoiceDate
-                              )}
-                            </td>
-
-                            <td
-                              style={{
-                                padding: 14,
-                              }}
-                            >
-                              <strong>
-                                {invoice.customerName}
-                              </strong>
-
-                              <div
+                              <button
+                                type="button"
+                                disabled={!!busy}
                                 style={{
+                                  ...secondaryButton,
+                                  padding: "9px 12px",
                                   fontSize: 12,
-                                  color:
-                                    COLORS.secondary,
-                                  marginTop: 4,
                                 }}
+                                onClick={() =>
+                                  openPdf(invoice, false)
+                                }
                               >
-                                {invoice.reference}
-                              </div>
-                            </td>
+                                Bekijken
+                              </button>
 
-                            <td
-                              style={{
-                                padding: 14,
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              {money(
-                                invoice.subtotalCents
-                              )}
-                            </td>
-
-                            <td
-                              style={{
-                                padding: 14,
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              {money(
-                                invoice.vatCents
-                              )}
-                            </td>
-
-                            <td
-                              style={{
-                                padding: 14,
-                                fontWeight: 700,
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              {money(
-                                invoice.totalCents
-                              )}
-                            </td>
-
-                            <td
-                              style={{
-                                padding: 14,
-                              }}
-                            >
-                              <span
+                              <button
+                                type="button"
+                                disabled={!!busy}
                                 style={{
-                                  display:
-                                    "inline-block",
-                                  padding: "6px 10px",
-                                  borderRadius: 20,
+                                  ...buttonStyle,
+                                  padding: "9px 12px",
                                   fontSize: 12,
-                                  fontWeight: 700,
-                                  background:
-                                    COLORS.light,
-                                  color:
-                                    COLORS.success,
                                 }}
+                                onClick={() =>
+                                  openPdf(invoice, true)
+                                }
                               >
-                                {invoice.paymentStatus ===
-                                "paid"
-                                  ? "Voldaan"
-                                  : invoice.paymentStatus ||
-                                    "Onbekend"}
-                              </span>
-                            </td>
-
-                            <td
-                              style={{
-                                padding: 14,
-                              }}
-                            >
-                              <div
-                                style={{
-                                  display: "flex",
-                                  gap: 8,
-                                }}
-                              >
-                                <button
-                                  type="button"
-                                  disabled={!!busy}
-                                  style={{
-                                    ...secondaryButton,
-                                    padding:
-                                      "9px 12px",
-                                    fontSize: 12,
-                                  }}
-                                  onClick={() =>
-                                    openPdf(
-                                      invoice,
-                                      false
-                                    )
-                                  }
-                                >
-                                  Bekijken
-                                </button>
-
-                                <button
-                                  type="button"
-                                  disabled={!!busy}
-                                  style={{
-                                    ...buttonStyle,
-                                    padding:
-                                      "9px 12px",
-                                    fontSize: 12,
-                                  }}
-                                  onClick={() =>
-                                    openPdf(
-                                      invoice,
-                                      true
-                                    )
-                                  }
-                                >
-                                  Downloaden
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        )
-                      )}
+                                Downloaden
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -1533,8 +1491,7 @@ export default function BeheerFacturen() {
               <div
                 style={{
                   display: "flex",
-                  justifyContent:
-                    "space-between",
+                  justifyContent: "space-between",
                   alignItems: "center",
                   flexWrap: "wrap",
                   padding: 16,
@@ -1559,11 +1516,10 @@ export default function BeheerFacturen() {
                     download={
                       previewTitle === "Testfactuur"
                         ? "KeurFit-TESTFACTUUR.pdf"
-                        : `KeurFit-${previewTitle
-                            .replace(
-                              /[^a-zA-Z0-9-]/g,
-                              "-"
-                            )}.pdf`
+                        : `KeurFit-${previewTitle.replace(
+                            /[^a-zA-Z0-9-]/g,
+                            "-"
+                          )}.pdf`
                     }
                     style={{
                       ...buttonStyle,
