@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,8 +5,11 @@ import { useRouter } from "next/navigation";
 import {
   getAuth,
   onAuthStateChanged,
+  signOut,
 } from "firebase/auth";
+
 import { firebaseApp } from "../../../lib/firebase";
+import BeheerNavigatie from "../BeheerNavigatie";
 
 const GREEN = "#183a30";
 const DAYS = ["ma", "di", "wo", "do", "vr", "za", "zo"];
@@ -99,9 +101,12 @@ export default function BeheerAgenda() {
       getAuth(firebaseApp),
       (currentUser) => {
         if (!currentUser) {
+          setUser(null);
+          setDaysData({});
           router.replace("/beheer/login");
           return;
         }
+
         setUser(currentUser);
       }
     );
@@ -205,7 +210,12 @@ export default function BeheerAgenda() {
   }
 
   function toggle(date, time) {
-    if (date < todayNL() || bookedSet(date).has(time)) {
+    if (
+      loading ||
+      saving ||
+      date < todayNL() ||
+      bookedSet(date).has(time)
+    ) {
       return;
     }
 
@@ -217,6 +227,8 @@ export default function BeheerAgenda() {
   }
 
   function addBlock() {
+    if (loading || saving) return;
+
     if (minutes(end) <= minutes(start)) {
       setError("De eindtijd moet na de begintijd liggen.");
       return;
@@ -327,6 +339,8 @@ export default function BeheerAgenda() {
   }
 
   function changeWeek(amount) {
+    if (saving) return;
+
     if (weekDates.some((date) => daysData[date]?.dirty)) {
       if (
         !window.confirm(
@@ -351,6 +365,58 @@ export default function BeheerAgenda() {
   const dirtyCount = weekDates.filter(
     (date) => daysData[date]?.dirty
   ).length;
+
+  function canNavigate() {
+    if (saving) {
+      return false;
+    }
+
+    if (dirtyCount > 0) {
+      return window.confirm(
+        "Je hebt niet-opgeslagen wijzigingen. Toch doorgaan?"
+      );
+    }
+
+    return true;
+  }
+
+  async function logout() {
+    if (!canNavigate()) return;
+
+    try {
+      await signOut(getAuth(firebaseApp));
+
+      setUser(null);
+      setDaysData({});
+
+      router.replace("/beheer/login");
+    } catch (err) {
+      setError(
+        err.message || "Uitloggen is niet gelukt."
+      );
+    }
+  }
+
+  useEffect(() => {
+    function handleBeforeUnload(event) {
+      if (dirtyCount > 0 || saving) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    }
+
+    window.addEventListener(
+      "beforeunload",
+      handleBeforeUnload
+    );
+
+    return () => {
+      window.removeEventListener(
+        "beforeunload",
+        handleBeforeUnload
+      );
+    };
+  }, [dirtyCount, saving]);
 
   return (
     <main
@@ -383,9 +449,11 @@ export default function BeheerAgenda() {
             >
               KEURFIT BEHEER
             </p>
+
             <h1 style={{ margin: "6px 0" }}>
               Agenda beheren
             </h1>
+
             <p>
               Klik op de kwartieren waarop je beschikbaar bent.
             </p>
@@ -394,11 +462,21 @@ export default function BeheerAgenda() {
           <button
             className="button"
             type="button"
-            onClick={() => router.push("/beheer/intakes")}
+            onClick={logout}
+            disabled={saving}
+            style={{
+              background: "#edf1ed",
+              color: GREEN,
+              opacity: saving ? 0.6 : 1,
+            }}
           >
-            Intakeaanvragen
+            Uitloggen
           </button>
         </header>
+
+        <BeheerNavigatie
+          beforeNavigate={canNavigate}
+        />
 
         <section
           style={{
@@ -452,7 +530,10 @@ export default function BeheerAgenda() {
             <button
               type="button"
               style={inputStyle}
+              disabled={saving}
               onClick={() => {
+                if (saving) return;
+
                 if (
                   dirtyCount &&
                   !window.confirm(
@@ -461,6 +542,7 @@ export default function BeheerAgenda() {
                 ) {
                   return;
                 }
+
                 const current = todayNL();
                 setWeek(mondayOf(current));
                 setSelectedDate(current);
@@ -480,13 +562,18 @@ export default function BeheerAgenda() {
             }}
           >
             <label>
-              <span style={{ marginRight: 8 }}>Van uur</span>
+              <span style={{ marginRight: 8 }}>
+                Van uur
+              </span>
+
               <select
                 style={inputStyle}
                 value={fromHour}
                 onChange={(e) => {
                   const value = Number(e.target.value);
+
                   setFromHour(value);
+
                   if (value >= toHour) {
                     setToHour(Math.min(24, value + 1));
                   }
@@ -501,25 +588,31 @@ export default function BeheerAgenda() {
             </label>
 
             <label>
-              <span style={{ marginRight: 8 }}>Tot uur</span>
+              <span style={{ marginRight: 8 }}>
+                Tot uur
+              </span>
+
               <select
                 style={inputStyle}
                 value={toHour}
                 onChange={(e) => {
                   const value = Number(e.target.value);
+
                   setToHour(value);
+
                   if (value <= fromHour) {
                     setFromHour(Math.max(0, value - 1));
                   }
                 }}
               >
-                {Array.from({ length: 24 }, (_, i) => i + 1).map(
-                  (hour) => (
-                    <option key={hour} value={hour}>
-                      {String(hour).padStart(2, "0")}:00
-                    </option>
-                  )
-                )}
+                {Array.from(
+                  { length: 24 },
+                  (_, i) => i + 1
+                ).map((hour) => (
+                  <option key={hour} value={hour}>
+                    {String(hour).padStart(2, "0")}:00
+                  </option>
+                ))}
               </select>
             </label>
           </div>
@@ -527,14 +620,18 @@ export default function BeheerAgenda() {
           <p style={{ fontSize: 13, marginTop: 14 }}>
             <span style={{ color: "#24744d" }}>■</span>{" "}
             Beschikbaar{" "}
+
             <span style={{ color: "#8c9690" }}>■</span>{" "}
             Geboekt{" "}
+
             <span style={{ color: "#d9dedb" }}>■</span>{" "}
             Niet beschikbaar
           </p>
 
           {loading ? (
-            <p role="status">Agenda laden...</p>
+            <p role="status">
+              Agenda laden...
+            </p>
           ) : (
             <div
               style={{
@@ -548,20 +645,25 @@ export default function BeheerAgenda() {
                 <div
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "65px repeat(7, 1fr)",
+                    gridTemplateColumns:
+                      "65px repeat(7, 1fr)",
                     position: "sticky",
                     top: 0,
                     background: "#fff",
                     zIndex: 1,
                   }}
                 >
-                  <div style={{ padding: 12 }}>Tijd</div>
+                  <div style={{ padding: 12 }}>
+                    Tijd
+                  </div>
 
                   {weekDates.map((date, index) => (
                     <button
                       key={date}
                       type="button"
-                      onClick={() => setSelectedDate(date)}
+                      onClick={() =>
+                        setSelectedDate(date)
+                      }
                       style={{
                         border: "1px solid #edf0ec",
                         background:
@@ -575,6 +677,7 @@ export default function BeheerAgenda() {
                       }}
                     >
                       {DAYS[index]}
+
                       <div style={{ fontSize: 18 }}>
                         {Number(date.slice(8))}
                       </div>
@@ -613,7 +716,9 @@ export default function BeheerAgenda() {
                         );
 
                       const disabled =
-                        booked || date < todayNL();
+                        booked ||
+                        saving ||
+                        date < todayNL();
 
                       return (
                         <button
@@ -694,6 +799,7 @@ export default function BeheerAgenda() {
           >
             <label>
               Datum
+
               <select
                 style={{
                   ...inputStyle,
@@ -715,6 +821,7 @@ export default function BeheerAgenda() {
 
             <label>
               Van
+
               <select
                 style={{
                   ...inputStyle,
@@ -727,13 +834,16 @@ export default function BeheerAgenda() {
                 }
               >
                 {ALL_TIMES.map((time) => (
-                  <option key={time}>{time}</option>
+                  <option key={time}>
+                    {time}
+                  </option>
                 ))}
               </select>
             </label>
 
             <label>
               Tot
+
               <select
                 style={{
                   ...inputStyle,
@@ -747,7 +857,9 @@ export default function BeheerAgenda() {
               >
                 {[...ALL_TIMES.slice(1), "24:00"].map(
                   (time) => (
-                    <option key={time}>{time}</option>
+                    <option key={time}>
+                      {time}
+                    </option>
                   )
                 )}
               </select>
