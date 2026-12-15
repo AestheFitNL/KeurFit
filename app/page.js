@@ -148,7 +148,7 @@ export default function Home() {
               <span>Goed geregeld.</span>
             </h1>
 
-            <p className="lead">
+                        <p className="lead">
               Online CBR-rijbewijskeuringen via een
               persoonlijk videoconsult. Voor geschikte
               artsenformulieren beoordeelt een
@@ -156,12 +156,127 @@ export default function Home() {
               op afstand mogelijk is.
             </p>
 
+            {/* PRIJSBLOK ONLINE CBR-KEURING */}
+
+            <div
+              style={{
+                background: "#edf3ee",
+                border: "1px solid #d5e2d8",
+                borderRadius: "20px",
+                padding: "24px",
+                marginTop: "24px",
+                marginBottom: "24px",
+                maxWidth: "480px",
+                color: "#183a30",
+              }}
+            >
+              <p
+                style={{
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  letterSpacing: "1.5px",
+                  margin: "0 0 12px",
+                  color: "#456b57",
+                }}
+              >
+                ONLINE CBR-RIJBEWIJSKEURING
+              </p>
+
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  flexWrap: "wrap",
+                  gap: "10px",
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: "20px",
+                    fontWeight: 600,
+                  }}
+                >
+                  Slechts
+                </span>
+
+                <span
+                  style={{
+                    fontSize: "64px",
+                    fontWeight: 800,
+                    lineHeight: 1,
+                    letterSpacing: "-3px",
+                    color: "#183a30",
+                  }}
+                >
+                  €49
+                </span>
+
+                <span
+                  style={{
+                    fontSize: "13px",
+                    color: "#456b57",
+                  }}
+                >
+                  Inclusief 21% btw
+                </span>
+              </div>
+
+              <div
+                style={{
+                  height: "1px",
+                  background: "#d5e2d8",
+                  margin: "20px 0",
+                }}
+              />
+
+              {[
+                "Gratis voorafgaande beoordeling",
+                "Pas betalen na goedkeuring",
+                "BIG-geregistreerd arts",
+                "Online vanuit uw eigen huis",
+                "Beschikbaar in heel Nederland",
+              ].map((item) => (
+                <div
+                  key={item}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    marginBottom: "10px",
+                    fontSize: "15px",
+                    fontWeight: 500,
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "22px",
+                      height: "22px",
+                      flexShrink: 0,
+                      borderRadius: "50%",
+                      background: "#d5e5d8",
+                      color: "#183a30",
+                      fontSize: "13px",
+                      fontWeight: 700,
+                    }}
+                  >
+                    ✓
+                  </span>
+
+                  {item}
+                </div>
+              ))}
+            </div>
+
             <div className="buttons">
               <a
-                href="#online-keuring"
+                href="#afspraak"
                 className="button"
               >
-                Ontdek de online keuring{" "}
+                Vraag uw online keuring aan{" "}
                 <span aria-hidden="true">↗</span>
               </a>
 
