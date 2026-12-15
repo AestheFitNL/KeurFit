@@ -10,6 +10,7 @@ import {
 } from "firebase/auth";
 
 import { firebaseApp } from "../../../lib/firebase";
+import BeheerNavigatie from "../BeheerNavigatie";
 
 const typeLabels = {
   algemeen: "Artsenformulier algemeen keurend arts",
@@ -278,7 +279,7 @@ export default function BeheerIntakes() {
             alignItems: "center",
             gap: 20,
             flexWrap: "wrap",
-            marginBottom: 32,
+            marginBottom: 24,
           }}
         >
           <div>
@@ -307,40 +308,22 @@ export default function BeheerIntakes() {
             </p>
           </div>
 
-          <div
+          <button
+            type="button"
+            className="button"
+            onClick={logout}
             style={{
-              display: "flex",
-              gap: 12,
-              flexWrap: "wrap",
+              background: "#edf1ed",
+              color: "#183a30",
             }}
           >
-            <button
-              type="button"
-              className="button"
-              onClick={() =>
-                router.push("/beheer/agenda")
-              }
-              style={{
-                background: "#183a30",
-                color: "#fff",
-              }}
-            >
-              Agenda beheren
-            </button>
-
-            <button
-              type="button"
-              className="button"
-              onClick={logout}
-              style={{
-                background: "#edf1ed",
-                color: "#183a30",
-              }}
-            >
-              Uitloggen
-            </button>
-          </div>
+            Uitloggen
+          </button>
         </header>
+
+        <BeheerNavigatie
+          beforeNavigate={() => !busy}
+        />
 
         {loading && (
           <p role="status">
@@ -814,28 +797,20 @@ export default function BeheerIntakes() {
                             >
                               Betaling ontvangen.
                               Definitieve bevestiging
-                              en Zoom-link volgen in
-                              de volgende
-                              integratiestap.
+                              en Zoom-link volgen.
                             </p>
                           )}
 
-                          <p
-                            style={{
-                              width: "100%",
-                              marginTop: 0,
-                              fontSize: 13,
-                              color: "#64766b",
-                            }}
-                          >
-                            De aanvraag blijft
-                            bewaard. Een toekomstig
-                            gereserveerd tijdslot
-                            wordt bij annulering
-                            alleen vrijgegeven als
-                            er geen actieve
-                            betaling is.
-                          </p>
+                          {item.status === "bevestigd" && (
+                            <p
+                              style={{
+                                color: "#17603a",
+                                fontWeight: 700,
+                              }}
+                            >
+                              Afspraak bevestigd.
+                            </p>
+                          )}
                         </div>
                       )}
                     </div>
