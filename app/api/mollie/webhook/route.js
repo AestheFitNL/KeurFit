@@ -1,11 +1,18 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { getAdminDb } from "../../../../lib/firebase-admin";
+
 import {
   validDate,
   validTime,
   isFutureSlot,
 } from "../../../../lib/booking";
+
+import {
+  createOrGetInvoice,
+  generateInvoicePdf,
+  getInvoiceFilename,
+} from "../../../../lib/invoice";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -55,6 +62,10 @@ function formatDate(date) {
   }).format(parsed);
 }
 
+// ========================================
+// MOLLIE BETALING CONTROLEREN
+// ========================================
+
 async function getMolliePayment(id) {
   const key = process.env.MOLLIE_API_KEY;
 
@@ -84,6 +95,10 @@ async function getMolliePayment(id) {
 
   return result.json();
 }
+
+// ========================================
+// ZOOM TOEGANG
+// ========================================
 
 async function getZoomAccessToken() {
   const accountId = process.env.ZOOM_ACCOUNT_ID;
@@ -126,7 +141,6 @@ async function getZoomAccessToken() {
     console.error("Zoom token error:", {
       status: result.status,
       code: data.code,
-      reason: data.reason,
     });
 
     throw new Error(
@@ -136,6 +150,10 @@ async function getZoomAccessToken() {
 
   return data.access_token;
 }
+
+// ========================================
+// ZOOM AFSPRAAK AANMAKEN
+// ========================================
 
 async function createZoomMeeting(intake, reference) {
   const userId = process.env.ZOOM_USER_ID;
@@ -170,6 +188,7 @@ async function createZoomMeeting(intake, reference) {
     duration: MEETING_DURATION,
     timezone: TIMEZONE,
     agenda: "Online afspraak KeurFit",
+
     settings: {
       host_video: true,
       participant_video: true,
@@ -205,7 +224,6 @@ async function createZoomMeeting(intake, reference) {
     console.error("Zoom meeting error:", {
       status: result.status,
       code: data.code,
-      message: data.message,
     });
 
     throw new Error(
@@ -220,6 +238,10 @@ async function createZoomMeeting(intake, reference) {
     duration: data.duration || MEETING_DURATION,
   };
 }
+
+// ========================================
+// E-MAILVERBINDING
+// ========================================
 
 function getTransporter() {
   const host = process.env.SMTP_HOST;
@@ -237,6 +259,12 @@ function getTransporter() {
     host,
     port,
     secure: port === 465,
+    requireTLS: port !== 465,
+
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 20000,
+
     auth: {
       user,
       pass: password,
@@ -244,10 +272,16 @@ function getTransporter() {
   });
 }
 
+// ========================================
+// BEVESTIGINGSMAIL MET PDF-FACTUUR
+// ========================================
+
 async function sendConfirmationEmail(
   intake,
   reference,
-  meeting
+  meeting,
+  invoice,
+  invoicePdf
 ) {
   const firstName = intake.firstName || "cliënt";
 
@@ -256,6 +290,8 @@ async function sendConfirmationEmail(
   );
 
   const appointmentTime = intake.appointmentTime;
+
+  const invoiceNumber = invoice.invoiceNumber;
 
   const text = [
     `Beste ${firstName},`,
@@ -267,6 +303,12 @@ async function sendConfirmationEmail(
     `Tijd: ${appointmentTime} uur`,
     "Duur: 15 minuten",
     "Betaald: € 49,00 inclusief btw",
+    "",
+    "JOUW FACTUUR",
+    "",
+    `Factuurnummer: ${invoiceNumber}`,
+    "Je factuur is als PDF-bestand toegevoegd aan deze e-mail.",
+    "Bewaar deze factuur voor je eigen administratie.",
     "",
     "Deelnemen aan je Zoom-afspraak:",
     meeting.joinUrl,
@@ -374,6 +416,43 @@ async function sendConfirmationEmail(
               </p>
             </div>
 
+            <div style="
+              margin:24px 0;
+              padding:20px;
+              background:#f1f5f1;
+              border:1px solid #dce5df;
+              border-radius:12px;
+            ">
+              <h2 style="
+                font-size:18px;
+                color:#183a30;
+                margin:0 0 12px;
+              ">
+                Jouw factuur
+              </h2>
+
+              <p style="margin:0 0 10px">
+                <strong>Factuurnummer:</strong><br>
+                ${escapeHtml(invoiceNumber)}
+              </p>
+
+              <p style="margin:0 0 10px">
+                <strong>Betaald bedrag:</strong><br>
+                € 49,00 inclusief btw
+              </p>
+
+              <p style="
+                font-size:13px;
+                line-height:1.7;
+                color:#53665c;
+                margin:12px 0 0;
+              ">
+                Je factuur is als PDF-bestand toegevoegd
+                aan deze e-mail. Bewaar deze voor je
+                eigen administratie.
+              </p>
+            </div>
+
             <h2 style="
               font-size:19px;
               color:#183a30;
@@ -409,6 +488,7 @@ async function sendConfirmationEmail(
             ">
               Werkt de knop niet?
               Gebruik dan deze link:<br>
+
               <a href="${escapeHtml(meeting.joinUrl)}">
                 ${escapeHtml(meeting.joinUrl)}
               </a>
@@ -462,13 +542,16 @@ async function sendConfirmationEmail(
               <li>
                 Zorg voor een rustige omgeving.
               </li>
+
               <li>
                 Controleer je camera en microfoon.
               </li>
+
               <li>
                 Houd een geldig identiteitsbewijs
                 bij de hand.
               </li>
+
               <li>
                 Zorg dat je op tijd aanwezig bent.
               </li>
@@ -500,18 +583,172 @@ async function sendConfirmationEmail(
 
   await getTransporter().sendMail({
     from: `"KeurFit" <${process.env.SMTP_USER}>`,
+
     to: intake.email,
+
     ...(adminEmail &&
     adminEmail.toLowerCase() !== intake.email.toLowerCase()
       ? { bcc: adminEmail }
       : {}),
+
     replyTo: "info@keurfit.nl",
+
     subject:
       `KeurFit | Afspraak bevestigd | ${reference}`,
+
     text,
     html,
+
+    attachments: [
+      {
+        filename: getInvoiceFilename(invoice),
+        content: invoicePdf,
+        contentType: "application/pdf",
+      },
+    ],
   });
 }
+
+// ========================================
+// FACTUUR LOS VERSTUREN BIJ HERSTEL
+// ========================================
+
+async function sendInvoiceEmail(
+  intake,
+  invoice,
+  invoicePdf
+) {
+  const firstName = intake.firstName || "cliënt";
+
+  const text = [
+    `Beste ${firstName},`,
+    "",
+    "Bijgevoegd ontvang je de factuur van je online CBR-rijbewijskeuring bij KeurFit.",
+    "",
+    `Factuurnummer: ${invoice.invoiceNumber}`,
+    "Betaald bedrag: € 49,00 inclusief btw",
+    "",
+    "Bewaar deze factuur voor je administratie.",
+    "",
+    "Met vriendelijke groet,",
+    "KeurFit",
+    "Onderdeel van AestheFit",
+    "info@keurfit.nl",
+  ].join("\n");
+
+  const html = `
+    <!doctype html>
+    <html lang="nl">
+      <body style="
+        margin:0;
+        padding:24px 12px;
+        background:#f5f7f5;
+        font-family:Arial,Helvetica,sans-serif;
+        color:#23372f;
+      ">
+        <div style="
+          max-width:580px;
+          margin:0 auto;
+          background:#ffffff;
+          border:1px solid #e1e9e3;
+          border-radius:16px;
+          overflow:hidden;
+        ">
+          <div style="
+            background:#183a30;
+            color:#ffffff;
+            padding:26px;
+            font-size:25px;
+            font-weight:bold;
+          ">
+            KeurFit
+          </div>
+
+          <div style="padding:30px">
+            <h1 style="
+              color:#183a30;
+              font-size:23px;
+            ">
+              Jouw factuur
+            </h1>
+
+            <p>
+              Beste ${escapeHtml(firstName)},
+            </p>
+
+            <p>
+              Bijgevoegd ontvang je de factuur van
+              je online CBR-rijbewijskeuring.
+            </p>
+
+            <div style="
+              padding:20px;
+              margin:24px 0;
+              background:#f1f5f1;
+              border-radius:12px;
+            ">
+              <p>
+                <strong>Factuurnummer:</strong><br>
+                ${escapeHtml(invoice.invoiceNumber)}
+              </p>
+
+              <p>
+                <strong>Betaald bedrag:</strong><br>
+                € 49,00 inclusief btw
+              </p>
+            </div>
+
+            <p>
+              Bewaar de bijgevoegde PDF-factuur
+              voor je administratie.
+            </p>
+
+            <p>
+              Met vriendelijke groet,<br>
+              <strong>KeurFit</strong><br>
+              Onderdeel van AestheFit
+            </p>
+          </div>
+        </div>
+      </body>
+    </html>
+  `;
+
+  const adminEmail =
+    process.env.INTAKE_NOTIFICATION_EMAIL ||
+    process.env.ADMIN_EMAIL;
+
+  await getTransporter().sendMail({
+    from: `"KeurFit" <${process.env.SMTP_USER}>`,
+
+    to: intake.email,
+
+    ...(adminEmail &&
+    adminEmail.toLowerCase() !== intake.email.toLowerCase()
+      ? { bcc: adminEmail }
+      : {}),
+
+    replyTo: "info@keurfit.nl",
+
+    subject:
+      `KeurFit | Factuur ${invoice.invoiceNumber}`,
+
+    text,
+    html,
+
+    attachments: [
+      {
+        filename: getInvoiceFilename(invoice),
+        content: invoicePdf,
+        contentType: "application/pdf",
+      },
+    ],
+  });
+}
+
+// ========================================
+// BETAALDE AFSPRAAK VERWERKEN
+// ========================================
 
 async function processPaidBooking(
   db,
@@ -533,27 +770,58 @@ async function processPaidBooking(
         return { result: "mismatch" };
       }
 
-      if (
-        intake.status === "geannuleerd"
-      ) {
+      // Een geannuleerde aanvraag nooit opnieuw
+      // activeren na een betaling.
+
+      if (intake.status === "geannuleerd") {
         tx.update(intakeRef, {
           paymentStatus: "paid",
+          paidAt:
+            intake.paidAt ||
+            payment.paidAt ||
+            nowIso(),
           paymentRequiresReview: true,
           updatedAt: nowIso(),
         });
 
-        return { result: "cancelled" };
+        return {
+          result: "cancelled",
+          intake,
+        };
       }
+
+      // Volledig afgeronde aanvragen niet opnieuw
+      // verwerken of opnieuw mailen.
 
       if (
         intake.status === "bevestigd" &&
-        intake.zoomConfirmationEmailSent === true
+        intake.zoomConfirmationEmailSent === true &&
+        intake.invoiceId &&
+        intake.invoiceEmailSent === true
       ) {
         return { result: "completed" };
       }
 
+      // Oude bevestigde aanvragen zonder factuur
+      // niet automatisch met terugwerkende kracht
+      // factureren.
+
+      if (
+        intake.status === "bevestigd" &&
+        intake.zoomConfirmationEmailSent === true &&
+        !intake.invoiceId &&
+        !intake.invoiceProcessingStartedAt
+      ) {
+        return { result: "legacy" };
+      }
+
+      // Voorkom gelijktijdige verwerking van
+      // dezelfde betaling.
+
       const leaseUntil =
-        Date.parse(intake.zoomProcessingUntil || "") || 0;
+        Date.parse(
+          intake.zoomProcessingUntil || ""
+        ) || 0;
 
       if (leaseUntil > Date.now()) {
         return { result: "busy" };
@@ -566,11 +834,22 @@ async function processPaidBooking(
           intake.status === "bevestigd"
             ? "bevestigd"
             : "betaald",
+
         paymentStatus: "paid",
-        paidAt: intake.paidAt || payment.paidAt || now,
+
+        paidAt:
+          intake.paidAt ||
+          payment.paidAt ||
+          now,
+
+        invoiceProcessingStartedAt:
+          intake.invoiceProcessingStartedAt ||
+          now,
+
         zoomProcessingUntil: new Date(
           Date.now() + 120000
         ).toISOString(),
+
         updatedAt: now,
       });
 
@@ -584,34 +863,91 @@ async function processPaidBooking(
   if (
     claim.result === "missing" ||
     claim.result === "mismatch" ||
-    claim.result === "cancelled" ||
-    claim.result === "completed"
+    claim.result === "completed" ||
+    claim.result === "legacy"
   ) {
+    return;
+  }
+
+  // Een ontvangen betaling bij een geannuleerde
+  // aanvraag wel administratief registreren.
+  // Geen nieuwe Zoom-afspraak of bevestigingsmail.
+
+  if (claim.result === "cancelled") {
+    await createOrGetInvoice(
+      db,
+      claim.intake,
+      reference,
+      payment
+    );
+
+    await intakeRef.update({
+      invoiceRequiresReview: true,
+      updatedAt: nowIso(),
+    });
+
     return;
   }
 
   if (claim.result === "busy") {
     throw new Error(
-      "Zoom-verwerking is al bezig. Later opnieuw proberen."
+      "Betaling wordt al verwerkt. Later opnieuw proberen."
     );
   }
 
   const intake = claim.intake;
 
+  let processingStage = "invoice";
+
   try {
+    // ========================================
+    // 1. FACTUUR AANMAKEN OF OPHALEN
+    // ========================================
+
+    const invoice = await createOrGetInvoice(
+      db,
+      intake,
+      reference,
+      payment
+    );
+
+    // createOrGetInvoice gebruikt een
+    // Firestore-transactie.
+    //
+    // Dezelfde Mollie-betaling krijgt daardoor
+    // niet opnieuw een nieuw factuurnummer.
+
+    await intakeRef.update({
+      invoiceId: payment.id,
+      invoiceNumber: invoice.invoiceNumber,
+      invoiceCreatedAt: invoice.createdAt,
+      invoiceLastErrorAt: null,
+      updatedAt: nowIso(),
+    });
+
+    // ========================================
+    // 2. ZOOM AFSPRAAK AANMAKEN
+    // ========================================
+
+    processingStage = "zoom";
+
     let meeting = {
       id: intake.zoomMeetingId || "",
       joinUrl: intake.zoomJoinUrl || "",
     };
 
-    if (!meeting.id || !meeting.joinUrl) {
+    if (
+      !intake.zoomConfirmationEmailSent &&
+      (!meeting.id || !meeting.joinUrl)
+    ) {
       meeting = await createZoomMeeting(
         intake,
         reference
       );
 
-      // Sla de meeting direct op, zodat een
-      // herhaalde webhook dezelfde meeting gebruikt.
+      // Sla de Zoom-afspraak direct op.
+      // Een volgende webhook kan deze hergebruiken.
+
       await intakeRef.update({
         zoomMeetingId: meeting.id,
         zoomJoinUrl: meeting.joinUrl,
@@ -620,39 +956,153 @@ async function processPaidBooking(
       });
     }
 
+    // ========================================
+    // 3. PDF GENEREREN
+    // ========================================
+
+    processingStage = "pdf";
+
+    let invoicePdf = null;
+
+    if (
+      !intake.zoomConfirmationEmailSent ||
+      !intake.invoiceEmailSent
+    ) {
+      invoicePdf = await generateInvoicePdf(
+        invoice
+      );
+
+      if (
+        !Buffer.isBuffer(invoicePdf) ||
+        invoicePdf.length === 0
+      ) {
+        throw new Error(
+          "Er kon geen geldige PDF-factuur worden gegenereerd."
+        );
+      }
+    }
+
+    // ========================================
+    // 4. BEVESTIGINGSMAIL MET FACTUUR
+    // ========================================
+
+    processingStage = "email";
+
     if (!intake.zoomConfirmationEmailSent) {
       await sendConfirmationEmail(
         intake,
         reference,
-        meeting
+        meeting,
+        invoice,
+        invoicePdf
       );
+
+      const sentAt = nowIso();
+
+      await intakeRef.update({
+        status: "bevestigd",
+
+        paymentStatus: "paid",
+
+        zoomConfirmationEmailSent: true,
+
+        zoomConfirmationEmailSentAt: sentAt,
+
+        invoiceEmailSent: true,
+
+        invoiceEmailSentAt: sentAt,
+
+        updatedAt: sentAt,
+      });
+    } else if (!intake.invoiceEmailSent) {
+      // Herstelmogelijkheid als de afspraak
+      // al bevestigd is maar de factuurmail
+      // nog niet is verzonden.
+
+      await sendInvoiceEmail(
+        intake,
+        invoice,
+        invoicePdf
+      );
+
+      await intakeRef.update({
+        invoiceEmailSent: true,
+        invoiceEmailSentAt: nowIso(),
+        updatedAt: nowIso(),
+      });
     }
+
+    // ========================================
+    // 5. VERWERKING AFRONDEN
+    // ========================================
+
+    processingStage = "finalize";
 
     await intakeRef.update({
       status: "bevestigd",
       paymentStatus: "paid",
-      zoomConfirmationEmailSent: true,
-      zoomConfirmationEmailSentAt:
-        intake.zoomConfirmationEmailSentAt ||
-        nowIso(),
+
+      invoiceId: payment.id,
+      invoiceNumber: invoice.invoiceNumber,
+
       zoomProcessingUntil: null,
+
+      zoomLastErrorAt: null,
+      invoiceLastErrorAt: null,
+      invoiceEmailLastErrorAt: null,
+
+      processingLastErrorStage: null,
+
       updatedAt: nowIso(),
     });
   } catch (error) {
+    // Log geen cliëntgegevens, e-mailadressen,
+    // factuurinhoud of persoonlijke Zoom-links.
+
     console.error(
-      "Zoom confirmation processing failed:",
-      error
+      "KeurFit payment processing failed:",
+      {
+        stage: processingStage,
+        errorType: error?.name || "Error",
+      }
     );
 
-    await intakeRef.update({
+    const failedAt = nowIso();
+
+    const update = {
       zoomProcessingUntil: null,
-      zoomLastErrorAt: nowIso(),
-      updatedAt: nowIso(),
-    });
+      processingLastErrorStage: processingStage,
+      updatedAt: failedAt,
+    };
+
+    if (
+      processingStage === "invoice" ||
+      processingStage === "pdf"
+    ) {
+      update.invoiceLastErrorAt = failedAt;
+    }
+
+    if (processingStage === "zoom") {
+      update.zoomLastErrorAt = failedAt;
+    }
+
+    if (processingStage === "email") {
+      update.invoiceEmailLastErrorAt = failedAt;
+    }
+
+    await intakeRef.update(update);
+
+    // Geef Mollie een foutstatus zodat een
+    // mislukte verwerking opnieuw kan worden
+    // aangeboden.
 
     throw error;
   }
 }
+
+// ========================================
+// MOLLIE WEBHOOK
+// ========================================
 
 export async function POST(request) {
   try {
@@ -674,6 +1124,7 @@ export async function POST(request) {
 
     // Haal de echte betaalstatus op bij Mollie.
     // Vertrouw nooit alleen op het webhookverzoek.
+
     const payment = await getMolliePayment(
       paymentId
     );
@@ -693,8 +1144,7 @@ export async function POST(request) {
       payment.amount?.value !== PAYMENT_AMOUNT
     ) {
       console.error(
-        "Payment verification mismatch",
-        paymentId
+        "KeurFit payment verification mismatch"
       );
 
       return response("OK");
@@ -706,6 +1156,10 @@ export async function POST(request) {
       .collection("intakeRequests")
       .doc(reference);
 
+    // ========================================
+    // BETALING SUCCESVOL
+    // ========================================
+
     if (payment.status === "paid") {
       await processPaidBooking(
         db,
@@ -716,6 +1170,10 @@ export async function POST(request) {
 
       return response("OK");
     }
+
+    // ========================================
+    // OVERIGE BETAALSTATUSSEN
+    // ========================================
 
     await db.runTransaction(async (tx) => {
       const snap = await tx.get(intakeRef);
@@ -732,6 +1190,7 @@ export async function POST(request) {
 
       // Een reeds betaalde of bevestigde
       // aanvraag nooit terugzetten.
+
       if (
         intake.paidAt ||
         intake.status === "betaald" ||
@@ -749,12 +1208,12 @@ export async function POST(request) {
     return response("OK");
   } catch (error) {
     console.error(
-      "Mollie / Zoom webhook error:",
-      error
+      "KeurFit Mollie webhook error:",
+      {
+        errorType: error?.name || "Error",
+      }
     );
 
-    // Een foutstatus maakt duidelijk dat de
-    // verwerking niet succesvol is afgerond.
     return response(
       "Temporary processing error",
       500
