@@ -1,15 +1,17 @@
+import {
+  PHYSICAL_SERVICES_ENABLED,
+  PHYSICAL_SEO_ROUTES,
+} from "../lib/physical-services";
+
 export default function sitemap() {
   const baseUrl = "https://keurfit.nl";
 
-  return [
-    // Homepage
+  const onlinePages = [
     {
       url: `${baseUrl}/`,
       changeFrequency: "weekly",
       priority: 1.0,
     },
-
-    // Algemene SEO-pagina's
     {
       url: `${baseUrl}/online-cbr-keuring`,
       changeFrequency: "weekly",
@@ -30,8 +32,6 @@ export default function sitemap() {
       changeFrequency: "monthly",
       priority: 0.8,
     },
-
-    // Medische SEO-pagina's
     {
       url: `${baseUrl}/cbr-keuring-diabetes`,
       changeFrequency: "monthly",
@@ -67,8 +67,9 @@ export default function sitemap() {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+  ];
 
-    // Juridische pagina's
+  const legalPages = [
     {
       url: `${baseUrl}/privacy`,
       changeFrequency: "yearly",
@@ -84,5 +85,19 @@ export default function sitemap() {
       changeFrequency: "yearly",
       priority: 0.3,
     },
+  ];
+
+  const physicalPages = PHYSICAL_SERVICES_ENABLED
+    ? PHYSICAL_SEO_ROUTES.map((route) => ({
+        url: `${baseUrl}${route}`,
+        changeFrequency: "monthly",
+        priority: 0.8,
+      }))
+    : [];
+
+  return [
+    ...onlinePages,
+    ...physicalPages,
+    ...legalPages,
   ];
 }
