@@ -88,8 +88,8 @@ export default function BeheerAgenda() {
   const [message, setMessage] = useState("");
   const [start, setStart] = useState("09:00");
   const [end, setEnd] = useState("12:00");
-  const [fromHour, setFromHour] = useState(8);
-  const [toHour, setToHour] = useState(20);
+const [fromHour, setFromHour] = useState(8);
+const [toHour, setToHour] = useState(23);
 
   const weekDates = Array.from(
     { length: 7 },
