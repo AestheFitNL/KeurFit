@@ -547,3 +547,62 @@ footer:has(.footer) {
     transform: none !important;
   }
 }
+
+/* HERSTEL GROOT KEURFIT-LOGO HOMEPAGE */
+
+.heroLuxury .heroEditorial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 280px;
+  background: transparent;
+  overflow: visible;
+}
+
+.heroLuxury .heroEditorialCenter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.heroLuxury .heroEmblem {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 550px;
+  height: 230px;
+  aspect-ratio: auto;
+  overflow: hidden;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.heroLuxury .heroEmblem .heroLogo {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 158%;
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -52.7%);
+  mix-blend-mode: lighten;
+  filter: none;
+}
+
+@media (max-width: 900px) {
+  .heroLuxury .heroEditorial {
+    min-height: 180px;
+  }
+
+  .heroLuxury .heroEmblem {
+    height: 180px;
+    max-width: 440px;
+  }
+}
