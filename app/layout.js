@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./keurfit-luxe.css";
 
 export const metadata = {
   metadataBase: new URL("https://keurfit.nl"),
