@@ -495,3 +495,165 @@ footer:has(.footer) {
     height: 58px;
   }
 }
+
+/* KEURFIT — RICH GOLD */
+
+:root {
+  --kf-gold: #dfa52f;
+  --kf-gold-light: #f2d18a;
+  --kf-gold-dark: #80551c;
+  --kf-ivory: #faf7ef;
+
+  --kf-logo-filter:
+    grayscale(1)
+    brightness(1.4)
+    contrast(3)
+    invert(1)
+    brightness(.57)
+    sepia(1)
+    saturate(3.2);
+}
+
+/* NAVIGATIE */
+
+.header:has(.brandLogo) {
+  background: #102e27;
+  border-bottom: 1px solid rgba(223,165,47,.65);
+}
+
+.header .nav nav a:hover {
+  color: #f2d18a;
+}
+
+.header .nav nav a[href="#afspraak"] {
+  background: linear-gradient(
+    135deg,
+    #f2d18a,
+    #dfa52f
+  );
+  border-color: #dfa52f;
+  color: #102e27;
+  box-shadow: 0 4px 18px rgba(223,165,47,.15);
+}
+
+/* HERO */
+
+.hero.heroLuxury {
+  background:
+    radial-gradient(
+      ellipse at 82% 30%,
+      rgba(223,165,47,.13),
+      transparent 42%
+    ),
+    linear-gradient(
+      125deg,
+      #102e27,
+      #163e32,
+      #09271f
+    );
+  border-bottom: 2px solid #dfa52f;
+}
+
+.heroLuxury h1 span {
+  color: #e7b54d;
+}
+
+.heroLuxury .heroCopy > .eyebrow {
+  color: #e7b54d;
+}
+
+/* GOUDEN KNOPPEN */
+
+main:has(> .heroLuxury)
+.heroLuxury .button:not(.secondary) {
+  background: linear-gradient(
+    135deg,
+    #f2d18a,
+    #dfa52f
+  );
+  border-color: #dfa52f;
+  color: #102e27 !important;
+  box-shadow: 0 6px 24px rgba(223,165,47,.18);
+}
+
+main:has(> .heroLuxury)
+.heroLuxury .button:not(.secondary):hover {
+  background: linear-gradient(
+    135deg,
+    #f7dfa7,
+    #e8ba57
+  );
+}
+
+main:has(> .heroLuxury)
+.heroLuxury .button.secondary {
+  border-color: #c99a42;
+}
+
+/* LUXE PRIJSKAART */
+
+.heroLuxury .heroCopy > div:not(.buttons) {
+  background: linear-gradient(
+    135deg,
+    #fffdf8,
+    #f9f0dc
+  ) !important;
+
+  border: 1px solid #dfbf7a !important;
+  border-top: 4px solid #dfa52f !important;
+
+  box-shadow:
+    0 20px 50px rgba(0,0,0,.15);
+}
+
+.heroLuxury .heroCopy > div:not(.buttons) > p {
+  color: #80551c !important;
+}
+
+/* LICHTE GOUDEN SECTIES */
+
+main:has(> .heroLuxury) > #online-keuring,
+main:has(> .heroLuxury) > #online-voorbereiding {
+  background: #faf7ef;
+}
+
+main:has(> .heroLuxury) .section:not(#afspraak)
+:is(.card, .step, .preparationDetails) {
+  border-color: #e6d9bd;
+}
+
+main:has(> .heroLuxury) .section:not(#afspraak)
+:is(.cardIcon, .step > span, .preparationPlus) {
+  background: linear-gradient(
+    135deg,
+    #f7e7bd,
+    #ecd097
+  );
+  color: #80551c;
+}
+
+/* INTAKE */
+
+main:has(> .heroLuxury) > #afspraak {
+  background: #f5f2e8;
+}
+
+#afspraak .bookingCard {
+  border-color: #e3d3b1;
+}
+
+/* FOOTER */
+
+footer:has(.footer) {
+  background: #102e27;
+  border-top: 2px solid #dfa52f;
+}
+
+.footer strong,
+.footer a:hover {
+  color: #e7b54d;
+}
+
+.copyright {
+  border-top-color: rgba(223,165,47,.3);
+}
