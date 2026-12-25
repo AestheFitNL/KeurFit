@@ -1,8 +1,10 @@
 {
-  "crons": [
-    {
+  "schedules": {
+    "afspraakherinneringen": {
       "path": "/api/cron/herinneringen",
-      "schedule": "0 8 * * *"
+      "schedule": "0 9 * * *",
+      "timezone": "Europe/Amsterdam",
+      "requestMethod": "GET"
     }
-  ]
+  }
 }
