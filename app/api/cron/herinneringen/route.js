@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import nodemailer from "nodemailer";
 import { getAdminDb } from "../../../../lib/firebase-admin";
+import { sendKeurFitMail } from "../../../../lib/keurfit-mail";
 import {
   validDate,
   validTime,
@@ -352,7 +353,7 @@ async function sendReminder(
     </div>
   `;
 
-  const info = await transporter.sendMail({
+  const info = await sendKeurFitMail(transporter, {
     from: `"KeurFit" <${process.env.SMTP_USER}>`,
     to: data.email,
     replyTo: "info@keurfit.nl",
