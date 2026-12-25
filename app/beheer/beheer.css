@@ -1,0 +1,567 @@
+/* KEURFIT BEHEER — LUXE HUISSTIJL */
+
+.kf-admin {
+  --admin-green: #102e27;
+  --admin-green-2: #1a493b;
+  --admin-gold: #dfa52f;
+  --admin-gold-light: #f2d18a;
+  --admin-cream: #f8f6f0;
+  --admin-line: #e4dccb;
+  --admin-text: #173a30;
+  --admin-muted: #586860;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-width: 0;
+  background: var(--admin-cream);
+  color: var(--admin-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.kf-admin *,
+.kf-admin *::before,
+.kf-admin *::after {
+  box-sizing: border-box;
+}
+
+body:has(.kf-admin) {
+  padding-bottom: 0;
+  background: #f8f6f0;
+}
+
+.kf-admin main {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 100dvh !important;
+  padding: clamp(20px, 3.5vw, 48px) clamp(14px, 3.5vw, 48px) !important;
+  background: transparent !important;
+  color: var(--admin-text) !important;
+}
+
+.kf-admin main > div {
+  min-width: 0;
+  width: 100%;
+  max-width: 1320px !important;
+  margin-inline: auto !important;
+}
+
+.kf-admin :is(h1, h2, h3) {
+  font-family: inherit;
+  color: var(--admin-green);
+  letter-spacing: -.035em;
+  line-height: 1.25;
+}
+
+.kf-admin p,
+.kf-admin li,
+.kf-admin td {
+  overflow-wrap: anywhere;
+}
+
+/* HEADER */
+
+.kf-admin main > div > header {
+  padding: clamp(22px, 3vw, 38px) !important;
+  gap: 20px !important;
+  margin-bottom: 18px !important;
+  border: 1px solid #ad873f;
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      ellipse at 86% 0%,
+      #295045,
+      transparent 70%
+    ),
+    #102e27;
+  box-shadow: 0 12px 30px rgba(16,46,39,.09);
+  color: #fffdf6;
+  align-items: center;
+}
+
+.kf-admin main > div > header > div {
+  min-width: 0;
+}
+
+/* GOUDEN KEURFIT LOGO */
+
+.kf-admin main > div > header > div:first-child > p:first-child {
+  position: relative;
+  font-size: 0 !important;
+  width: 208px;
+  max-width: 100%;
+  height: 57px;
+  margin: 0 0 12px !important;
+}
+
+.kf-admin main > div > header > div:first-child > p:first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/keurfit-logo.png") center 61.2% / 200% auto no-repeat;
+  clip-path: inset(4px 0);
+
+  filter:
+    grayscale(1)
+    brightness(1.4)
+    contrast(3)
+    invert(1)
+    brightness(.57)
+    sepia(1)
+    saturate(3.2);
+
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.kf-admin main > div > header h1 {
+  color: #fffdf7 !important;
+  font-size: clamp(28px, 3.5vw, 42px) !important;
+  font-weight: 650;
+  margin: 0 0 8px !important;
+}
+
+.kf-admin main > div > header p:not(:first-child) {
+  color: #d7e5dc !important;
+  margin-bottom: 0;
+}
+
+.kf-admin main > div > header button:is(.button, button) {
+  background: transparent !important;
+  color: #f2d18a !important;
+  border: 1px solid rgba(242,209,138,.5) !important;
+  width: auto !important;
+}
+
+/* BEHEERNAVIGATIE */
+
+.kf-admin main > div > nav,
+.kf-admin main > div > header + :is(div, nav):not([role]):not(:has(input, table, article, section)) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 100%;
+  min-width: 0;
+  padding: 8px !important;
+  background: #fff !important;
+  border: 1px solid var(--admin-line) !important;
+  border-radius: 14px !important;
+  margin: 0 0 24px !important;
+}
+
+/* Zorgt dat navigatielinks ook mobiel zichtbaar zijn */
+
+.kf-admin nav a:not(.navButton),
+.kf-admin a[href^="/beheer/"] {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  text-align: center;
+  white-space: normal;
+  text-decoration: none;
+}
+
+.kf-admin main > div > :is(nav, header + div) > :is(a, button) {
+  flex: 1 1 150px;
+  min-width: 0;
+  border-radius: 9px !important;
+  padding: 11px 16px !important;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  box-shadow: none !important;
+}
+
+.kf-admin :is(a, button)[aria-current="page"] {
+  background: linear-gradient(135deg, #f2d18a, #dfa52f) !important;
+  color: #102e27 !important;
+  border-color: #dfa52f !important;
+}
+
+/* KAARTEN */
+
+.kf-admin main > div > :is(section, article),
+.kf-admin div[style*="minmax(210px"] > div {
+  min-width: 0;
+  background: #fff !important;
+  border: 1px solid var(--admin-line) !important;
+  border-radius: 17px !important;
+  padding: clamp(16px, 2.4vw, 28px) !important;
+  box-shadow: 0 6px 24px rgba(16,46,39,.045);
+}
+
+.kf-admin div[style*="minmax(210px"] > div {
+  border-top: 3px solid var(--admin-gold) !important;
+}
+
+.kf-admin main > div > article > div:first-child {
+  align-items: center;
+}
+
+/* INVOERVELDEN */
+
+.kf-admin :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea
+) {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  font-family: inherit;
+  line-height: 1.4;
+  font-size: 16px !important;
+  border: 1px solid #d5dacd !important;
+  border-radius: 9px !important;
+  background: #fff;
+  color: var(--admin-text);
+}
+
+/* KNOPPEN */
+
+.kf-admin :is(button, a.button, a[download]) {
+  font-family: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  border-radius: 9px !important;
+  line-height: 1.4;
+}
+
+.kf-admin .button,
+.kf-admin button[style*="background:rgb(24, 58, 48)"],
+.kf-admin button[style*="background: rgb(24, 58, 48)"],
+.kf-admin button[style*="background:#183a30"],
+.kf-admin a[download] {
+  background: linear-gradient(135deg, #1a493b, #102e27) !important;
+  border: 1px solid #153e34 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+}
+
+.kf-admin button:disabled {
+  cursor: not-allowed !important;
+  opacity: .58;
+}
+
+.kf-admin :is(button, a):focus-visible,
+.kf-admin :is(input, select, textarea):focus-visible {
+  outline: 3px solid #dfa52f !important;
+  outline-offset: 3px;
+}
+
+.kf-admin pre {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* AGENDA */
+
+.kf-admin main > div > section > div:has(> div > div > button[aria-pressed]),
+.kf-admin main > div > section > div:has(> table) {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.kf-admin section > div:has(> div > div > button[aria-pressed]) > div {
+  min-width: 700px !important;
+}
+
+.kf-admin section > div:has(> div > div > button[aria-pressed]) > div > div > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #fbfaf6 !important;
+  border-right: 1px solid var(--admin-line);
+}
+
+.kf-admin section > div:has(> div > div > button[aria-pressed]) > div > div > button[aria-pressed] {
+  height: 38px !important;
+  min-height: 0;
+  border-radius: 0 !important;
+  padding: 5px !important;
+}
+
+.kf-admin section > div:has(> div > div > button[aria-pressed]) > div > div > button[aria-pressed="true"]:not(:disabled) {
+  background: #c6e4cc !important;
+  color: #194b32 !important;
+}
+
+.kf-admin section > div:has(> div > div > button[aria-pressed]) > div > div > button:disabled {
+  opacity: 1;
+}
+
+/* FACTUREN */
+
+.kf-admin table {
+  font-variant-numeric: tabular-nums;
+}
+
+.kf-admin table thead tr {
+  background: #f1e8d4 !important;
+}
+
+.kf-admin table th {
+  color: #6b501e !important;
+}
+
+/* PDF VENSTER */
+
+.kf-admin [role="dialog"] {
+  padding: 12px !important;
+}
+
+.kf-admin [role="dialog"] > div:has(> iframe) {
+  height: 90vh !important;
+  height: 90dvh !important;
+  max-width: 100%;
+}
+
+.kf-admin [role="dialog"] iframe {
+  min-height: 0;
+}
+
+/* INLOGPAGINA */
+
+.kf-admin main:has(input[type="password"]) > div {
+  max-width: 460px !important;
+  padding: clamp(20px, 4vw, 36px) !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  border: 1px solid var(--admin-line) !important;
+  box-shadow: 0 15px 44px rgba(16,46,39,.08);
+}
+
+.kf-admin form:has(input[type="password"]) button[type="submit"] {
+  background: linear-gradient(135deg, #f2d18a, #dfa52f) !important;
+  color: #102e27 !important;
+  border-color: #dfa52f !important;
+}
+
+.kf-admin :is(main, section):has(input[type="password"]) {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.kf-admin :is(main, section):has(input[type="password"]) form {
+  width: 100%;
+  max-width: 460px;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.kf-admin form:has(input[type="password"]) :is(input, button) {
+  width: 100%;
+}
+
+/* MOBIELE WEERGAVE */
+
+@media (max-width: 760px) {
+
+  .kf-admin main {
+    padding: 12px 12px max(24px, env(safe-area-inset-bottom)) !important;
+  }
+
+  .kf-admin main > div > header {
+    border-radius: 14px;
+    padding: 20px !important;
+  }
+
+  .kf-admin main > div > header > div:first-child {
+    flex: 1 1 100%;
+  }
+
+  .kf-admin main > div > nav,
+  .kf-admin main > div > header + :is(div, nav):not([role]):not(:has(input, table, article, section)) {
+    gap: 6px !important;
+    padding: 6px !important;
+  }
+
+  .kf-admin main > div > :is(nav, header + div) > :is(a, button) {
+    flex: 1 1 88px;
+    padding: 10px 6px !important;
+    font-size: 12px !important;
+  }
+
+  .kf-admin main > div > article > div:first-child > div {
+    width: 100%;
+  }
+
+  .kf-admin main > div > :is(section, article) label {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .kf-admin main > div > :is(section, article) button:not([aria-pressed]) {
+    max-width: 100%;
+  }
+
+  .kf-admin main > div > section > div:first-child,
+  .kf-admin main > div > section > div:first-child > div {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  /* Agenda horizontaal verschuiven */
+
+  .kf-admin section > div:has(> div > div > button[aria-pressed])::before {
+    content: "Veeg horizontaal om alle dagen te zien";
+    position: sticky;
+    left: 0;
+    display: block;
+    padding: 8px 10px;
+    background: #f7edd5;
+    color: #70521e;
+    font-size: 12px;
+  }
+
+  .kf-admin section > div:has(> div > div > button[aria-pressed]) > div > div > button[aria-pressed] {
+    height: 44px !important;
+  }
+
+  /* Financieel overzicht */
+
+  .kf-admin div[style*="minmax(210px"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .kf-admin div[style*="minmax(210px"] > div {
+    min-width: 0;
+    padding: 14px !important;
+    border-radius: 14px !important;
+    border: 1px solid var(--admin-line) !important;
+  }
+
+  .kf-admin div[style*="minmax(210px"] > div > div:nth-child(2) {
+    font-size: clamp(18px, 5vw, 26px) !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* Factuurfilters */
+
+  .kf-admin section:has(#invoice-search) > div:has(> div > #invoice-search) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Facturen als mobiele kaarten */
+
+  .kf-admin main > div:has(#invoice-search) table {
+    min-width: 0 !important;
+    display: block;
+    width: 100% !important;
+  }
+
+  .kf-admin main > div:has(#invoice-search) table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .kf-admin main > div:has(#invoice-search) table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .kf-admin main > div:has(#invoice-search) table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+    padding: 16px;
+    border: 1px solid var(--admin-line) !important;
+    border-radius: 12px;
+    background: #fffdf8;
+  }
+
+  .kf-admin main > div:has(#invoice-search) table td {
+    display: block;
+    min-width: 0;
+    padding: 0 !important;
+    white-space: normal !important;
+  }
+
+  .kf-admin main > div:has(#invoice-search) table td::before {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--admin-muted);
+  }
+
+  .kf-admin main > div:has(#invoice-search) table td:nth-child(1)::before {
+    content: "Factuurnummer";
+  }
+
+  .kf-admin main > div:has(#invoice-search) table td:nth-child(2)::before {
+    content: "Datum";
+  }
+
+  .kf-admin main > div:has(#invoice-search) table td:nth-child(3)::before {
+    content: "Cliënt";
+  }
+
+  .kf-admin main > div:has(#invoice-search) table td:nth-child(4)::before {
+    content: "Excl. btw";
+  }
+
+  .kf-admin main > div:has(#invoice-search) table td:nth-child(5)::before {
+    content: "Btw";
+  }
+
+  .kf-admin main > div:has(#invoice-search) table td:nth-child(6)::before {
+    content: "Totaal";
+  }
+
+  .kf-admin main > div:has(#invoice-search) table td:nth-child(7)::before {
+    content: "Status";
+  }
+
+  .kf-admin main > div:has(#invoice-search) table td:nth-child(3),
+  .kf-admin main > div:has(#invoice-search) table td:nth-child(8) {
+    grid-column: 1 / -1;
+  }
+
+  .kf-admin main > div:has(#invoice-search) table td:nth-child(8) > div {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .kf-admin main > div:has(#invoice-search) table td:nth-child(8) button {
+    flex: 1 1 100px;
+    min-width: 0;
+  }
+}
+
+/* EXTRA KLEINE SCHERMEN */
+
+@media (max-width: 380px) {
+
+  .kf-admin main > div > :is(section, article) {
+    padding: 14px !important;
+  }
+
+  .kf-admin section:has(#invoice-search) > div:has(> div > #invoice-search) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kf-admin * {
+    transition: none !important;
+  }
+}
