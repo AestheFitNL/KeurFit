@@ -657,3 +657,100 @@ footer:has(.footer) {
 .copyright {
   border-top-color: rgba(223,165,47,.3);
 }
+
+
+/* KEURFIT — NIEUW GOUD OP DONKERGROEN LOGO */
+
+:root {
+  --kf-deep: #0b3129;
+  --kf-green: #153e34;
+  --kf-gold: #dea22d;
+  --kf-gold-light: #f2d18a;
+  --kf-gold-dark: #80551c;
+  --kf-logo: url("/keurfit-logo.png");
+  --kf-logo-filter: none;
+}
+
+/* NAVIGATIE */
+
+.header:has(.brandLogo) {
+  background: #0b3129 !important;
+  border-bottom: 1px solid rgba(222,162,45,.65);
+}
+
+/* ORIGINELE LOGOKLEUREN */
+
+.header .brandLogo .headerLogo,
+.heroLuxury .heroEmblem .heroLogo,
+.footer .footerWordmark::before {
+  filter: none !important;
+  mix-blend-mode: lighten !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* HOMEPAGINA */
+
+.hero.heroLuxury {
+  background:
+    radial-gradient(
+      ellipse at 82% 30%,
+      #234d3e,
+      transparent 55%
+    ),
+    linear-gradient(
+      125deg,
+      #0b3129,
+      #123c31,
+      #0b3129
+    ) !important;
+
+  border-bottom-color: #dea22d;
+}
+
+.heroLuxury h1 span,
+.heroLuxury .heroCopy > .eyebrow {
+  color: #dea22d;
+}
+
+.heroLuxury .heroEmblem {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* FOOTER */
+
+footer:has(.footer) {
+  background: #0b3129 !important;
+  border-top-color: #dea22d;
+}
+
+.footer .footerWordmark {
+  background: transparent !important;
+}
+
+/* BEHEEROMGEVING */
+
+.kf-admin {
+  --admin-green: #0b3129;
+  --admin-gold: #dea22d;
+}
+
+.kf-admin main > div > header {
+  background:
+    radial-gradient(
+      ellipse at 86% 0%,
+      #234d3e,
+      transparent 70%
+    ),
+    #0b3129 !important;
+
+  border-color: #dea22d;
+}
+
+.kf-admin main > div > header > div:first-child > p:first-child::before {
+  filter: none !important;
+  mix-blend-mode: lighten !important;
+  background-image: url("/keurfit-logo.png") !important;
+}
