@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { sendKeurFitMail } from "../../../../lib/keurfit-mail";
 import { getAdminDb } from "../../../../lib/firebase-admin";
 
 import {
@@ -581,7 +582,7 @@ async function sendConfirmationEmail(
     process.env.INTAKE_NOTIFICATION_EMAIL ||
     process.env.ADMIN_EMAIL;
 
-  await getTransporter().sendMail({
+  await sendKeurFitMail(getTransporter(), {
     from: `"KeurFit" <${process.env.SMTP_USER}>`,
 
     to: intake.email,
