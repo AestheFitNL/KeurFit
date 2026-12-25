@@ -1,3 +1,4 @@
+import { sendKeurFitMail } from "../../../../lib/keurfit-mail";
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { getAdminAuth, getAdminDb } from "../../../../lib/firebase-admin";
@@ -22,7 +23,8 @@ const siteUrl = () =>
   (process.env.NEXT_PUBLIC_SITE_URL || "https://keurfit.nl").replace(/\/$/, "");
 
 async function authorize(request) {
-  const authorization = request.headers.get("authorization") || "";
+  const authorization =
+    request.headers.get("authorization") || "";
 
   if (!authorization.startsWith("Bearer ")) {
     return {
@@ -87,6 +89,10 @@ async function authorize(request) {
   }
 }
 
+// ========================================
+// MOLLIE
+// ========================================
+
 async function mollie(path, options = {}) {
   const key = process.env.MOLLIE_API_KEY;
 
@@ -118,6 +124,10 @@ async function mollie(path, options = {}) {
   return data;
 }
 
+// ========================================
+// SMTP
+// ========================================
+
 function transporter() {
   const port = Number(process.env.SMTP_PORT || 465);
 
@@ -148,6 +158,10 @@ const escapeHtml = (s) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
+// ========================================
+// BETAALLINK VERSTUREN
+// ========================================
+
 async function emailPaymentLink(intake, reference, url) {
   if (!/^https:\/\//i.test(url)) {
     throw new Error("Ongeldige betaallink.");
@@ -176,30 +190,62 @@ async function emailPaymentLink(intake, reference, url) {
   const html = `
     <!doctype html>
     <html lang="nl">
+
       <head>
         <meta charset="utf-8">
       </head>
-      <body style="margin:0;background:#f5f7f5;font-family:Arial,sans-serif;color:#23372f">
-        <div style="max-width:560px;margin:32px auto;background:#fff;border:1px solid #e1e9e3;border-radius:16px;overflow:hidden">
-          <div style="background:#183a30;padding:24px;color:white;font-size:23px;font-weight:bold">
+
+      <body style="
+        margin:0;
+        background:#f5f7f5;
+        font-family:Arial,sans-serif;
+        color:#23372f
+      ">
+
+        <div style="
+          max-width:560px;
+          margin:32px auto;
+          background:#fff;
+          border:1px solid #e1e9e3;
+          border-radius:16px;
+          overflow:hidden
+        ">
+
+          <div style="
+            background:#183a30;
+            padding:24px;
+            color:white;
+            font-size:23px;
+            font-weight:bold
+          ">
             KeurFit
           </div>
 
           <div style="padding:28px">
+
             <h2 style="margin-top:0">
               Je aanvraag is goedgekeurd
             </h2>
 
-            <p>Beste ${escapeHtml(name)},</p>
+            <p>
+              Beste ${escapeHtml(name)},
+            </p>
 
             <p>
               Je kunt de online CBR-keuring nu veilig
               betalen via Mollie.
             </p>
 
-            <p style="font-size:25px;font-weight:bold">
+            <p style="
+              font-size:25px;
+              font-weight:bold
+            ">
               € 49,00
-              <span style="font-size:13px;font-weight:normal">
+
+              <span style="
+                font-size:13px;
+                font-weight:normal
+              ">
                 inclusief btw
               </span>
             </p>
@@ -207,7 +253,14 @@ async function emailPaymentLink(intake, reference, url) {
             <p style="margin:28px 0">
               <a
                 href="${escapeHtml(url)}"
-                style="background:#183a30;color:white;padding:15px 24px;text-decoration:none;border-radius:9px;font-weight:bold"
+                style="
+                  background:#d9aa47;
+                  color:#012824;
+                  padding:15px 24px;
+                  text-decoration:none;
+                  border-radius:9px;
+                  font-weight:bold
+                "
               >
                 Betaal veilig via Mollie
               </a>
@@ -215,34 +268,64 @@ async function emailPaymentLink(intake, reference, url) {
 
             <p>
               Of kopieer deze link:<br>
+
               <a href="${escapeHtml(url)}">
                 ${escapeHtml(url)}
               </a>
             </p>
 
-            <div style="margin:24px 0;padding:17px 20px;background:#f1f5f1;border-radius:10px">
-              <p style="font-size:14px;font-weight:bold;color:#183a30;margin:0 0 8px">
+            <div style="
+              margin:24px 0;
+              padding:17px 20px;
+              background:#f1f5f1;
+              border-radius:10px
+            ">
+
+              <p style="
+                font-size:14px;
+                font-weight:bold;
+                color:#183a30;
+                margin:0 0 8px
+              ">
                 KeurFit is onderdeel van AestheFit
               </p>
-              <p style="font-size:13px;line-height:1.7;color:#53665c;margin:0">
-                Daarom kan bij je betaling via Mollie en bij je online afspraak
-                via Zoom de naam AestheFit worden weergegeven.
+
+              <p style="
+                font-size:13px;
+                line-height:1.7;
+                color:#53665c;
+                margin:0
+              ">
+                Daarom kan bij je betaling via Mollie
+                en bij je online afspraak via Zoom
+                de naam AestheFit worden weergegeven.
                 Dit hoort bij je afspraak met KeurFit.
               </p>
+
             </div>
 
-            <hr style="border:0;border-top:1px solid #e1e9e3">
+            <hr style="
+              border:0;
+              border-top:1px solid #e1e9e3
+            ">
 
             <p>
               <strong>Aanvraagnummer:</strong>
+
               ${escapeHtml(reference)}
+
               <br>
+
               <strong>Gewenste afspraak:</strong>
+
               ${escapeHtml(date)}
               om ${escapeHtml(time)} uur
             </p>
 
-            <p style="font-size:13px;color:#60736a">
+            <p style="
+              font-size:13px;
+              color:#60736a
+            ">
               Je afspraak is pas definitief na betaling
               en bevestiging door KeurFit.
             </p>
@@ -251,13 +334,17 @@ async function emailPaymentLink(intake, reference, url) {
               Met vriendelijke groet,<br>
               KeurFit
             </p>
+
           </div>
+
         </div>
+
       </body>
+
     </html>
   `;
 
-  await transporter().sendMail({
+  await sendKeurFitMail(transporter(), {
     from: `"KeurFit" <${process.env.SMTP_USER}>`,
     to: intake.email,
     replyTo: "info@keurfit.nl",
@@ -267,12 +354,19 @@ async function emailPaymentLink(intake, reference, url) {
   });
 }
 
+// ========================================
+// INTAKEAANVRAGEN OPHALEN
+// ========================================
+
 export async function GET(request) {
   try {
     const auth = await authorize(request);
 
     if (!auth.authorized) {
-      return respond({ error: auth.error }, auth.status);
+      return respond(
+        { error: auth.error },
+        auth.status
+      );
     }
 
     const snapshot = await getAdminDb()
@@ -311,15 +405,22 @@ export async function GET(request) {
         };
       }),
     });
+
   } catch (error) {
     console.error("Beheer GET error:", error);
 
     return respond(
-      { error: "Aanvragen konden niet worden geladen." },
+      {
+        error: "Aanvragen konden niet worden geladen.",
+      },
       500
     );
   }
 }
+
+// ========================================
+// AANVRAAG ANNULEREN
+// ========================================
 
 async function cancelRequest(db, ref, reference, uid) {
   return db.runTransaction(async (tx) => {
@@ -369,7 +470,8 @@ async function cancelRequest(db, ref, reference, uid) {
     const date = intake.appointmentDate;
     const time = intake.appointmentTime;
 
-    const valid = validDate(date) && validTime(time);
+    const valid =
+      validDate(date) && validTime(time);
 
     const slotRef = valid
       ? db
@@ -382,6 +484,7 @@ async function cancelRequest(db, ref, reference, uid) {
       : null;
 
     const now = nowIso();
+
     let released = false;
 
     if (
@@ -423,6 +526,10 @@ async function cancelRequest(db, ref, reference, uid) {
     };
   });
 }
+
+// ========================================
+// GOEDKEUREN OF BETAALLINK OPNIEUW MAILEN
+// ========================================
 
 async function approveOrResend(
   db,
@@ -502,6 +609,7 @@ async function approveOrResend(
   }
 
   let paymentId = intake.paymentId || "";
+
   let paymentUrl = intake.paymentUrl || "";
 
   if (!paymentId) {
@@ -573,30 +681,38 @@ async function approveOrResend(
 
     if (claim.existing) {
       paymentId = claim.paymentId;
+
       paymentUrl = claim.paymentUrl;
+
     } else {
       let payment;
 
       try {
         payment = await mollie("/payments", {
           method: "POST",
+
           body: JSON.stringify({
             amount: {
               currency: "EUR",
               value: "49.00",
             },
+
             description:
               `KeurFit online CBR-keuring ${reference}`,
+
             redirectUrl:
               `${siteUrl()}/?betaling=terug&referentie=` +
               encodeURIComponent(reference),
+
             webhookUrl:
               `${siteUrl()}/api/mollie/webhook`,
+
             metadata: {
               reference,
             },
           }),
         });
+
       } catch (error) {
         console.error(
           "Mollie payment creation error:",
@@ -622,8 +738,8 @@ async function approveOrResend(
       }
 
       paymentId = payment.id;
-      paymentUrl =
-        payment._links.checkout.href;
+
+      paymentUrl = payment._links.checkout.href;
 
       await ref.update({
         paymentId,
@@ -697,6 +813,7 @@ async function approveOrResend(
       reference,
       paymentUrl
     );
+
   } catch (error) {
     console.error(
       "Payment email failed:",
@@ -744,12 +861,17 @@ async function approveOrResend(
     reference,
     status: "wacht_op_betaling",
     paymentEmailSent: true,
+
     message:
       action === "resend"
         ? "De bestaande betaallink is opnieuw naar de cliënt gemaild."
         : "Aanvraag goedgekeurd. De betaallink van € 49,00 is naar de cliënt gemaild.",
   };
 }
+
+// ========================================
+// BEHEERACTIES VERWERKEN
+// ========================================
 
 export async function PATCH(request) {
   try {
@@ -766,6 +888,7 @@ export async function PATCH(request) {
 
     try {
       body = await request.json();
+
     } catch {
       return respond(
         { error: "Ongeldige aanvraag." },
@@ -774,6 +897,7 @@ export async function PATCH(request) {
     }
 
     const reference = body?.reference;
+
     const action = body?.action;
 
     if (
@@ -822,6 +946,7 @@ export async function PATCH(request) {
     if (action === "cancel") {
       return respond({
         ...result,
+
         message: result.slotReleased
           ? "De aanvraag is geannuleerd en het tijdslot is opnieuw beschikbaar."
           : "De aanvraag is geannuleerd. Er is geen tijdslot vrijgegeven.",
@@ -829,6 +954,7 @@ export async function PATCH(request) {
     }
 
     return respond(result);
+
   } catch (error) {
     console.error(
       "Beheer PATCH error:",
