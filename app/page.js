@@ -29,7 +29,7 @@ export const metadata = {
     url: "https://keurfit.nl/",
     images: [
       {
-        url: "/keurfit-logo-goud-v2.png",
+        url: "/keurfit-logo-v3.png",
         alt: "KeurFit online CBR-rijbewijskeuring",
       },
     ],
@@ -105,7 +105,7 @@ export default function Home() {
             aria-label="KeurFit home"
           >
             <Image
-              src="/keurfit-logo-goud-v2.png"
+              src="/keurfit-logo-v3.png"
               alt="KeurFit Rijbewijskeuringen"
               width={220}
               height={220}
@@ -297,7 +297,7 @@ export default function Home() {
             <div className="heroEditorialCenter">
               <div className="heroEmblem">
                 <Image
-                  src="/keurfit-logo-goud-v2.png"
+                  src="/keurfit-logo-v3.png"
                   alt="KeurFit"
                   width={560}
                   height={560}
