@@ -1012,3 +1012,84 @@ footer:has(.footer) {
     display: block !important;
   }
 }
+
+/* KEURFIT — NIEUW BREED LOGO */
+
+:root {
+  --kf-logo: url("/keurfit-logo-v3.png");
+  --kf-logo-filter: none;
+}
+
+/* NAVBAR */
+
+.header .brandLogo .headerLogo {
+  display: block !important;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140% !important;
+  max-width: none !important;
+  height: auto !important;
+  transform: translate(-50%, -53.1%);
+  clip-path: inset(45.5% 0 39.5% 0);
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
+  mix-blend-mode: lighten !important;
+}
+
+/* GROOT LOGO HOMEPAGINA */
+
+.heroLuxury .heroEmblem {
+  width: min(100%, 400px);
+  height: auto !important;
+  aspect-ratio: 1.55;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.heroLuxury .heroEmblem .heroLogo {
+  display: block !important;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140% !important;
+  max-width: none !important;
+  height: auto !important;
+  transform: translate(-50%, -49.65%);
+  clip-path: none;
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
+  mix-blend-mode: lighten !important;
+}
+
+/* FOOTER EN BEHEER */
+
+.footer .footerWordmark::before,
+.kf-admin main > div > header > div:first-child > p:first-child::before {
+  background-image: url("/keurfit-logo-v3.png") !important;
+  background-size: 140% auto !important;
+  background-position: center 53.8% !important;
+  clip-path: inset(9px 0 7px);
+  filter: none !important;
+  mix-blend-mode: lighten !important;
+}
+
+/* MOBIEL */
+
+@media (max-width: 900px) {
+
+  .heroLuxury .heroEmblem {
+    width: min(100%, 340px);
+  }
+}
+
+@media (max-width: 380px) {
+
+  .heroLuxury .heroEmblem {
+    width: min(100%, 290px);
+  }
+}
