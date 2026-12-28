@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 const pageUrl = "https://keurfit.nl/online-cbr-keuring";
+const logo = "/keurfit-logo-v3.png";
 
 const title = "Online CBR-rijbewijskeuring voor €49";
 
@@ -25,7 +26,7 @@ export const metadata = {
     type: "website",
     images: [
       {
-        url: "/keurfit-logo.png",
+        url: logo,
         alt: "KeurFit online CBR-rijbewijskeuring",
       },
     ],
@@ -35,12 +36,19 @@ export const metadata = {
     card: "summary_large_image",
     title: `${title} | KeurFit`,
     description,
-    images: ["/keurfit-logo.png"],
+    images: [logo],
   },
 
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
@@ -56,6 +64,8 @@ const questions = [
       "Wat kost een online CBR-rijbewijskeuring?",
     answer:
       "Een online CBR-consult bij KeurFit kost €49 inclusief 21% btw. De voorafgaande beoordeling van uw aanvraag is gratis. Eventuele externe kosten, zoals de Gezondheidsverklaring of aanvullend onderzoek, zijn niet inbegrepen.",
+    href: "/cbr-keuring-kosten",
+    linkText: "Meer informatie over de kosten",
   },
   {
     question:
@@ -74,6 +84,8 @@ const questions = [
       "Heb ik een ZorgDomein-code nodig?",
     answer:
       "U heeft de relevante CBR-verwijzing nodig. Wanneer het CBR ZorgDomein-codes heeft verstrekt, houdt u deze bij de hand. Daarmee kan de arts toegang krijgen tot de betreffende digitale formulieren.",
+    href: "/zorgdomein-code",
+    linkText: "Meer informatie over uw ZorgDomein-code",
   },
   {
     question:
@@ -95,8 +107,114 @@ const questions = [
   },
 ];
 
+const medicalTopics = [
+  {
+    title: "Diabetes mellitus",
+    text:
+      "Afhankelijk van het artsenformulier, de behandeling, eventuele complicaties en de noodzaak van lichamelijk onderzoek.",
+    links: [
+      {
+        href: "/cbr-keuring-diabetes",
+        label: "CBR-keuring bij diabetes",
+      },
+    ],
+  },
+  {
+    title: "Medicijngebruik",
+    text:
+      "Een beoordeling van relevant medicijngebruik en mogelijke gevolgen voor de rijgeschiktheid.",
+    links: [
+      {
+        href: "/cbr-keuring-medicijngebruik",
+        label: "CBR-keuring bij medicijngebruik",
+      },
+    ],
+  },
+  {
+    title: "Psychische aandoeningen",
+    text:
+      "Voor geschikte verwijzingen waarbij het CBR geen beoordeling door een specifieke specialist vereist.",
+    links: [
+      {
+        href: "/cbr-keuring-psychische-aandoeningen",
+        label: "CBR-keuring bij psychische aandoeningen",
+      },
+    ],
+  },
+  {
+    title: "Hart- en vaatziekten",
+    text:
+      "Afhankelijk van de medische voorgeschiedenis, actuele klachten en beschikbare onderzoeksgegevens.",
+    links: [
+      {
+        href: "/cbr-keuring-hart-en-vaatziekten",
+        label: "CBR-keuring bij hart- en vaatziekten",
+      },
+    ],
+  },
+  {
+    title: "Neurologische aandoeningen",
+    text:
+      "Bij bepaalde verwijzingen rondom bijvoorbeeld epileptische aanvallen of andere neurologische onderwerpen.",
+    links: [
+      {
+        href: "/cbr-keuring-epilepsie",
+        label: "CBR-keuring bij epilepsie",
+      },
+    ],
+  },
+  {
+    title: "Overige aandoeningen",
+    text:
+      "Bijvoorbeeld chronische nierschade, flauwvallen of de ziekte van Ménière, afhankelijk van de verwijzing.",
+    links: [
+      {
+        href: "/cbr-keuring-nierschade",
+        label: "CBR-keuring bij nierschade",
+      },
+      {
+        href: "/cbr-keuring-meniere",
+        label: "CBR-keuring bij Ménière",
+      },
+    ],
+  },
+];
+
+const informationLinks = [
+  {
+    href: "/cbr-keuring-kosten",
+    title: "Kosten van een CBR-keuring",
+    text:
+      "Lees meer over het tarief van €49, de gratis voorafgaande beoordeling en eventuele externe kosten.",
+  },
+  {
+    href: "/zorgdomein-code",
+    title: "Uw ZorgDomein-code",
+    text:
+      "Lees waarvoor u een ZorgDomein-code nodig heeft bij uw medische CBR-beoordeling.",
+  },
+  {
+    href: "/hoe-werkt-online-cbr-keuring",
+    title: "Hoe werkt een online CBR-keuring?",
+    text:
+      "Bekijk alle stappen vanaf uw CBR-verwijzing tot het videoconsult en de medische rapportage.",
+  },
+];
+
+const textLinkStyle = {
+  display: "block",
+  marginTop: "14px",
+  fontSize: "14px",
+  fontWeight: 600,
+  lineHeight: 1.6,
+  color: "inherit",
+  textDecoration: "underline",
+  textUnderlineOffset: "4px",
+};
+
 const structuredData = {
   "@context": "https://schema.org",
+
   "@graph": [
     {
       "@type": "WebPage",
@@ -105,15 +223,66 @@ const structuredData = {
       name: title,
       description,
       inLanguage: "nl-NL",
+
       isPartOf: {
         "@id": "https://keurfit.nl/#website",
       },
+
+      publisher: {
+        "@id": "https://keurfit.nl/#organisatie",
+      },
+
       about: {
         "@id": "https://keurfit.nl/#online-cbr-keuring",
       },
+
+      mainEntity: {
+        "@id": "https://keurfit.nl/#online-cbr-keuring",
+      },
+
+      breadcrumb: {
+        "@id": `${pageUrl}#breadcrumb`,
+      },
     },
+
+    {
+      "@type": "Service",
+      "@id": "https://keurfit.nl/#online-cbr-keuring",
+
+      name: "Online CBR-rijbewijskeuring",
+
+      serviceType:
+        "Medische CBR-beoordeling via videoconsult",
+
+      description:
+        "Online medische CBR-beoordeling door een BIG-geregistreerd arts voor geschikte CBR-verwijzingen, na gratis voorafgaande beoordeling.",
+
+      url: pageUrl,
+
+      provider: {
+        "@id": "https://keurfit.nl/#organisatie",
+      },
+
+      areaServed: {
+        "@type": "Country",
+        name: "Nederland",
+      },
+
+      offers: {
+        "@type": "Offer",
+        price: "49.00",
+        priceCurrency: "EUR",
+        url: "https://keurfit.nl/#afspraak",
+
+        description:
+          "€49 inclusief btw voor een geschikt online CBR-consult. Gratis voorafgaande beoordeling.",
+      },
+    },
+
     {
       "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
+
       itemListElement: [
         {
           "@type": "ListItem",
@@ -154,7 +323,7 @@ export default function OnlineCbrKeuringPage() {
             aria-label="KeurFit homepage"
           >
             <Image
-              src="/keurfit-logo.png"
+              src={logo}
               alt="KeurFit"
               width={220}
               height={220}
@@ -212,8 +381,7 @@ export default function OnlineCbrKeuringPage() {
             </p>
 
             <h1>
-              Online CBR-
-              rijbewijskeuring.
+              Online CBR-rijbewijskeuring.
               <span>
                 Gewoon vanuit huis.
               </span>
@@ -378,6 +546,16 @@ export default function OnlineCbrKeuringPage() {
             >
               Alleen voor geschikte CBR-verwijzingen.
             </p>
+
+            <Link
+              href="/cbr-keuring-kosten"
+              style={{
+                ...textLinkStyle,
+                textAlign: "center",
+              }}
+            >
+              Bekijk alle informatie over de kosten
+            </Link>
           </aside>
         </div>
       </section>
@@ -468,6 +646,13 @@ export default function OnlineCbrKeuringPage() {
             online keuring mogelijk is.
             Iedere aanvraag wordt afzonderlijk
             beoordeeld.
+
+            <Link
+              href="/zorgdomein-code"
+              style={textLinkStyle}
+            >
+              Lees meer over de ZorgDomein-code
+            </Link>
           </div>
         </div>
       </section>
@@ -492,38 +677,7 @@ export default function OnlineCbrKeuringPage() {
           </p>
 
           <div className="cards">
-            {[
-              {
-                title: "Diabetes mellitus",
-                text:
-                  "Afhankelijk van het artsenformulier, de behandeling, eventuele complicaties en de noodzaak van lichamelijk onderzoek.",
-              },
-              {
-                title: "Medicijngebruik",
-                text:
-                  "Een beoordeling van relevant medicijngebruik en mogelijke gevolgen voor de rijgeschiktheid.",
-              },
-              {
-                title: "Psychische aandoeningen",
-                text:
-                  "Voor geschikte verwijzingen waarbij het CBR geen beoordeling door een specifieke specialist vereist.",
-              },
-              {
-                title: "Hart- en vaatziekten",
-                text:
-                  "Afhankelijk van de medische voorgeschiedenis, actuele klachten en beschikbare onderzoeksgegevens.",
-              },
-              {
-                title: "Neurologische aandoeningen",
-                text:
-                  "Bij bepaalde verwijzingen rondom bijvoorbeeld epileptische aanvallen of andere neurologische onderwerpen.",
-              },
-              {
-                title: "Overige aandoeningen",
-                text:
-                  "Bijvoorbeeld chronische nierschade, flauwvallen of de ziekte van Ménière, afhankelijk van de verwijzing.",
-              },
-            ].map((item) => (
+            {medicalTopics.map((item) => (
               <article
                 className="card"
                 key={item.title}
@@ -535,6 +689,16 @@ export default function OnlineCbrKeuringPage() {
                 <p>
                   {item.text}
                 </p>
+
+                {item.links.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    style={textLinkStyle}
+                  >
+                    {link.label} →
+                  </Link>
+                ))}
               </article>
             ))}
           </div>
@@ -655,6 +819,13 @@ export default function OnlineCbrKeuringPage() {
               Naar de website van het CBR
             </a>
           </div>
+
+          <Link
+            href="/hoe-werkt-online-cbr-keuring"
+            style={textLinkStyle}
+          >
+            Bekijk de uitgebreide uitleg over de online CBR-keuring →
+          </Link>
         </div>
       </section>
 
@@ -745,7 +916,59 @@ export default function OnlineCbrKeuringPage() {
                 <p>
                   {item.answer}
                 </p>
+
+                {item.href && (
+                  <p>
+                    <Link
+                      href={item.href}
+                      style={textLinkStyle}
+                    >
+                      {item.linkText} →
+                    </Link>
+                  </p>
+                )}
               </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* GERELATEERDE INFORMATIE */}
+
+      <section
+        id="meer-informatie"
+        className="section soft"
+      >
+        <div className="container">
+          <p className="eyebrow">
+            MEER INFORMATIE
+          </p>
+
+          <h2 className="sectionTitle">
+            Alles over uw online CBR-keuring
+          </h2>
+
+          <div className="cards">
+            {informationLinks.map((item) => (
+              <article
+                className="card"
+                key={item.href}
+              >
+                <h3>
+                  {item.title}
+                </h3>
+
+                <p>
+                  {item.text}
+                </p>
+
+                <Link
+                  href={item.href}
+                  style={textLinkStyle}
+                >
+                  Lees meer →
+                </Link>
+              </article>
             ))}
           </div>
         </div>
@@ -851,6 +1074,18 @@ export default function OnlineCbrKeuringPage() {
             <a href="#veelgestelde-vragen">
               Veelgestelde vragen
             </a>
+
+            <Link href="/cbr-keuring-kosten">
+              Kosten CBR-keuring
+            </Link>
+
+            <Link href="/zorgdomein-code">
+              ZorgDomein-code
+            </Link>
+
+            <Link href="/hoe-werkt-online-cbr-keuring">
+              Hoe werkt het?
+            </Link>
           </div>
 
           <div>
