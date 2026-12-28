@@ -1,15 +1,25 @@
 export default function robots() {
+  const privateRoutes = [
+    "/api",
+    "/beheer",
+    "/admin",
+  ];
+
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: [
-          "/api/",
-          "/beheer/",
-          "/admin/",
-          "/_next/",
-        ],
+        disallow: privateRoutes,
+      },
+      {
+        userAgent: "OAI-SearchBot",
+        allow: "/",
+        disallow: privateRoutes,
+      },
+      {
+        userAgent: "GPTBot",
+        disallow: "/",
       },
     ],
 
