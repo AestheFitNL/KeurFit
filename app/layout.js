@@ -3,8 +3,13 @@ import "./keurfit-luxe.css";
 import "./keurfit-intake.css";
 import "./keurfit-brand.css";
 
+import { Suspense } from "react";
+import KeurFitAnalytics from "./KeurFitAnalytics";
+
+const BASE_URL = "https://keurfit.nl";
+
 export const metadata = {
-  metadataBase: new URL("https://keurfit.nl"),
+  metadataBase: new URL(BASE_URL),
 
   applicationName: "KeurFit",
 
@@ -14,7 +19,7 @@ export const metadata = {
   },
 
   description:
-    "Online CBR-rijbewijskeuring via videoconsult bij een BIG-geregistreerd arts. Voor geschikte CBR-artsenformulieren in heel Nederland. Voorafgaande beoordeling. Tarief €49.",
+    "Online CBR-rijbewijskeuring via videoconsult bij een BIG-geregistreerd arts. Voor geschikte CBR-artsenformulieren in heel Nederland. Voorafgaande beoordeling. Tarief €49 inclusief btw.",
 
   keywords: [
     "online CBR keuring",
@@ -30,21 +35,19 @@ export const metadata = {
     "KeurFit",
   ],
 
-  alternates: {
-    canonical: "/",
-  },
-
   openGraph: {
     title: "Online CBR-rijbewijskeuring | KeurFit",
+
     description:
-      "Online medische CBR-beoordeling via videoconsult voor geschikte verwijzingen. Landelijk beschikbaar, na voorafgaande beoordeling. Tarief €49.",
-    url: "https://keurfit.nl/",
+      "Online medische CBR-beoordeling via videoconsult voor geschikte verwijzingen. Landelijk beschikbaar, na voorafgaande beoordeling. Tarief €49 inclusief btw.",
+
     siteName: "KeurFit",
     locale: "nl_NL",
     type: "website",
+
     images: [
       {
-        url: "/keurfit-logo.png",
+        url: "/keurfit-logo-v3.png",
         alt: "KeurFit - Online CBR-rijbewijskeuring",
       },
     ],
@@ -52,15 +55,19 @@ export const metadata = {
 
   twitter: {
     card: "summary_large_image",
+
     title: "Online CBR-rijbewijskeuring | KeurFit",
+
     description:
       "CBR-keuring via videoconsult voor geschikte artsenformulieren. Landelijk beschikbaar bij KeurFit.",
-    images: ["/keurfit-logo.png"],
+
+    images: ["/keurfit-logo-v3.png"],
   },
 
   robots: {
     index: true,
     follow: true,
+
     googleBot: {
       index: true,
       follow: true,
@@ -75,34 +82,81 @@ export const metadata = {
 
 const structuredData = {
   "@context": "https://schema.org",
+
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://keurfit.nl/#organisatie",
+
+      "@id": `${BASE_URL}/#organisatie`,
+
       name: "KeurFit",
-      url: "https://keurfit.nl/",
-      logo: "https://keurfit.nl/keurfit-logo.png",
+
+      alternateName: "KeurFit Medische Keuringen",
+
+      url: `${BASE_URL}/`,
+
+      logo: `${BASE_URL}/keurfit-logo-v3.png`,
+
+      email: "info@keurfit.nl",
+
       description:
-        "KeurFit verzorgt online medische CBR-beoordelingen via videoconsult voor geschikte verwijzingen in Nederland.",
+        "KeurFit verzorgt online medische CBR-beoordelingen via videoconsult door een BIG-geregistreerd arts, voor geschikte verwijzingen in Nederland.",
+
       areaServed: {
         "@type": "Country",
         name: "Nederland",
       },
+
+      contactPoint: {
+        "@type": "ContactPoint",
+
+        contactType: "customer service",
+
+        email: "info@keurfit.nl",
+
+        availableLanguage: "nl",
+
+        areaServed: "NL",
+      },
+
       parentOrganization: {
         "@type": "Organization",
+
         name: "AestheFit",
+
         url: "https://aesthefit.nl/",
+
         taxID: "NL005374477B91",
+
+        vatID: "NL005374477B91",
+
+        identifier: {
+          "@type": "PropertyValue",
+
+          propertyID: "KVK",
+
+          value: "99164752",
+        },
       },
     },
+
     {
       "@type": "WebSite",
-      "@id": "https://keurfit.nl/#website",
+
+      "@id": `${BASE_URL}/#website`,
+
       name: "KeurFit",
-      url: "https://keurfit.nl/",
+
+      url: `${BASE_URL}/`,
+
       inLanguage: "nl-NL",
+
       publisher: {
-        "@id": "https://keurfit.nl/#organisatie",
+        "@id": `${BASE_URL}/#organisatie`,
+      },
+
+      about: {
+        "@id": `${BASE_URL}/#organisatie`,
       },
     },
   ],
@@ -117,12 +171,15 @@ export default function RootLayout({ children }) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(structuredData).replace(
-              /</g,
-              "\\u003c"
-            ),
+            __html: JSON.stringify(
+              structuredData
+            ).replace(/</g, "\\u003c"),
           }}
         />
+
+        <Suspense fallback={null}>
+          <KeurFitAnalytics />
+        </Suspense>
       </body>
     </html>
   );
